@@ -4,4 +4,4 @@ CREATE TABLE IF NOT EXISTS ToDoData (
     started DATETIME,
     due DATETIME,
     done DATETIME
-)
+);
