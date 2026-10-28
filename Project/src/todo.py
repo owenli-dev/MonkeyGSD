@@ -39,6 +39,37 @@ class ToDo:
         self.tasks: list[Task] = []
         self.connection: pymysql.Connection | None = None
 
+    def add(self, task: Task) -> None:
+        """Add a task. The item must not already exist."""
+
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """-- sql
+                    INSERT INTO ToDoData (item, `type`, started, due, done)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    task,
+                )
+                self.connection.commit()
+
+        except pymysql.err.IntegrityError as error:
+            self.connection.rollback()
+
+            if error.args and error.args[0] == pymysql.constants.ER.DUP_ENTRY:
+                raise ValueError(
+                    "A task with that item string already exists"
+                ) from error
+
+            raise  # unknown database error occurred
+
+        except Exception:
+            self.connection.rollback()
+            raise  # unknown database error occurred
+
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
 
