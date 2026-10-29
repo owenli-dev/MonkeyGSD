@@ -4,16 +4,127 @@ test_todo.py
 Unit- and integration-level tests for `todo.py`, the bottomest layer
 of our To-Do application that abstracts away to-do logic and handles
 database connections.
+
+Database tests must run against YOUR OWN test database (for example
+lab5_test on your own Aiven service), never the team database: the
+`todo` fixture empties ToDoData before and after every test. They are
+skipped when SE101_NO_DB=1, which check/check_local.py sets.
 """
 
 import os
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
-from src.todo import Task
+from src.todo import Task, ToDo
+
+SCHEMA = Path(__file__).resolve().parents[1] / "schema.sql"
+TEAM_DATABASE = "team_11"
+
+needs_db = pytest.mark.skipif(
+    os.environ.get("SE101_NO_DB") == "1",
+    reason="SE101_NO_DB=1: no database available",
+)
+
+GROCERIES = Task(
+    "Buy groceries", "Shopping",
+    datetime(2026, 9, 23, 9, 0), datetime(2026, 9, 24, 17, 0), None,
+)
+REPORT = Task(
+    "Lab report", "School",
+    datetime(2026, 9, 20, 10, 0), datetime(2026, 9, 25, 17, 0),
+    datetime(2026, 9, 22, 18, 30),
+)
 
 
 def test_dummy():
     task = Task("Buy groceries", "Shopping", datetime(2026, 9, 23), datetime(2026, 9, 24), None)
     assert task.item == "Buy groceries"
+
+
+@pytest.fixture
+def todo():
+    """A ToDo connected to the tester's own database, with an empty
+    ToDoData table before the test; emptied again afterwards."""
+    db = ToDo()
+    db.connect_db()
+    if os.environ["SE101_DB_NAME"] == TEAM_DATABASE:
+        db.close_db()
+        pytest.fail(
+            "Refusing to run against the team database: set "
+            "SE101_DB_NAME to your own test database (e.g. lab5_test)"
+        )
+    with db.connection.cursor() as cursor:
+        cursor.execute(SCHEMA.read_text())
+        cursor.execute("DELETE FROM ToDoData")
+    db.connection.commit()
+    yield db
+    with db.connection.cursor() as cursor:
+        cursor.execute("DELETE FROM ToDoData")
+    db.connection.commit()
+    db.close_db()
+
+
+def all_tasks(db):
+    """Every row of ToDoData as a Task (order not guaranteed)."""
+    with db.connection.cursor() as cursor:
+        cursor.execute("SELECT item, `type`, started, due, done FROM ToDoData")
+        return [Task(**row) for row in cursor.fetchall()]
+
+
+# add(task) -----------------------------------------------------------
+
+def test_add_without_connection_raises():
+    """T-ADD-01, add(): calling add() before connect_db() raises
+    ValueError instead of failing somewhere inside pymysql."""
+    db = ToDo()
+    with pytest.raises(ValueError, match="Not connected"):
+        db.add(GROCERIES)
+
+
+@needs_db
+def test_add_stores_task(todo):
+    """T-ADD-02, add(): a new unfinished task is stored with all five
+    fields unchanged."""
+    todo.add(GROCERIES)
+    assert all_tasks(todo) == [GROCERIES]
+
+
+@needs_db
+def test_add_stores_finished_task_with_done_date(todo):
+    """T-ADD-03, add(): a task that is already done keeps its done
+    date (done is not reset to NULL)."""
+    todo.add(REPORT)
+    assert all_tasks(todo) == [REPORT]
+
+
+@needs_db
+def test_add_two_different_tasks(todo):
+    """T-ADD-04, add(): two tasks with different items are both stored."""
+    todo.add(GROCERIES)
+    todo.add(REPORT)
+    assert sorted(all_tasks(todo)) == sorted([GROCERIES, REPORT])
+
+
+@needs_db
+def test_add_duplicate_item_raises_and_keeps_original(todo):
+    """T-ADD-05, add(): "the item must not already exist". Adding the
+    same item again raises ValueError, and the original row is left
+    exactly as it was (no second row, no overwrite)."""
+    todo.add(GROCERIES)
+    duplicate = GROCERIES._replace(type="Errands", due=datetime(2026, 10, 1, 12, 0))
+    with pytest.raises(ValueError, match="already exists"):
+        todo.add(duplicate)
+    assert all_tasks(todo) == [GROCERIES]
+
+
+@needs_db
+def test_add_still_works_after_rejected_duplicate(todo):
+    """T-ADD-06, add(): a rejected duplicate is rolled back, so the same
+    connection can still add a new task afterwards."""
+    todo.add(GROCERIES)
+    with pytest.raises(ValueError):
+        todo.add(GROCERIES)
+    todo.add(REPORT)
+    assert sorted(all_tasks(todo)) == sorted([GROCERIES, REPORT])
