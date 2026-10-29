@@ -1,3 +1,6 @@
+# Generated Python package metadata
+*.egg-info
+
 # Credentials — never in the repository. Each member keeps their own database login in
 # environment variables or in a .env file, which this line keeps out of git.
 .env
