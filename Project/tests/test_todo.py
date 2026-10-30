@@ -38,27 +38,40 @@ REPORT = Task(
 )
 
 
-@pytest.fixture
-def todo():
-    """A ToDo connected to the tester's own database, with an empty
-    ToDoData table before the test; emptied again afterwards."""
+@pytest.fixture(scope="session")
+def db():
+    """A ToDo connected to the tester's own database for this session."""
+
     db = ToDo()
     db.connect_db()
+
     if os.environ["SE101_DB_NAME"] == TEAM_DATABASE:
         db.close_db()
         pytest.fail(
             "Refusing to run against the team database: set "
             "SE101_DB_NAME to your own test database (e.g. lab5_test)"
         )
+
+    yield db
+    db.close_db()
+
+
+@pytest.fixture
+def todo(db):
+    """A session-connected ToDo with an empty ToDoData table for each test."""
+
     with db.connection.cursor() as cursor:
         cursor.execute(SCHEMA.read_text())
         cursor.execute("DELETE FROM ToDoData")
+
     db.connection.commit()
+
     yield db
+
     with db.connection.cursor() as cursor:
         cursor.execute("DELETE FROM ToDoData")
+
     db.connection.commit()
-    db.close_db()
 
 
 def all_tasks(db):
