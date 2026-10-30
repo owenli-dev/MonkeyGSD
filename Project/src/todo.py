@@ -36,7 +36,6 @@ class ToDo:
     """
 
     def __init__(self) -> None:
-        self.tasks: list[Task] = []
         self.connection: pymysql.Connection | None = None
 
     def add(self, task: Task) -> None:
