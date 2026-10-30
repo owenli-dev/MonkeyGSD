@@ -69,6 +69,43 @@ class ToDo:
             self.connection.rollback()
             raise  # unknown database error occurred
 
+    def update(self, task: Task) -> None:
+        """Update an existing task, matched by its item. The item must
+        already exist; its type, started, due and done are replaced."""
+
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+
+        try:
+            with self.connection.cursor() as cursor:
+                # MySQL's UPDATE row count only counts rows that actually
+                # changed, so updating a task with identical values would
+                # report 0 and look like a missing task. Check that the item
+                # exists first (and lock the row) instead.
+                cursor.execute(
+                    """-- sql
+                    SELECT item FROM ToDoData WHERE item = %s FOR UPDATE
+                    """,
+                    (task.item,),
+                )
+
+                if cursor.fetchone() is None:
+                    raise ValueError("No task with that item string exists")
+
+                cursor.execute(
+                    """-- sql
+                    UPDATE ToDoData
+                    SET `type` = %s, started = %s, due = %s, done = %s
+                    WHERE item = %s
+                    """,
+                    (task.type, task.started, task.due, task.done, task.item),
+                )
+                self.connection.commit()
+
+        except Exception:
+            self.connection.rollback()
+            raise  # includes the ValueError above, after releasing the lock
+
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
 
