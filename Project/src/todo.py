@@ -106,6 +106,38 @@ class ToDo:
             self.connection.rollback()
             raise  # includes the ValueError above, after releasing the lock
 
+        
+    def delete(self, task: Task) -> None:
+        """Delete an existing task, matched by its item. The item must
+        already exist."""
+
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """-- sql
+                    SELECT item FROM ToDoData WHERE item = %s FOR UPDATE
+                    """,
+                    (task.item,),
+                )
+
+                if cursor.fetchone() is None:
+                    raise ValueError("No task with that item string exists")
+
+                cursor.execute(
+                    """-- sql
+                    DELETE FROM ToDoData WHERE item = %s
+                    """,
+                    (task.item,),
+                )
+                self.connection.commit()
+
+        except Exception:
+            self.connection.rollback()
+            raise  # includes the ValueError above, after releasing the lock
+
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
 
