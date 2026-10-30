@@ -38,11 +38,6 @@ REPORT = Task(
 )
 
 
-def test_dummy():
-    task = Task("Buy groceries", "Shopping", datetime(2026, 9, 23), datetime(2026, 9, 24), None)
-    assert task.item == "Buy groceries"
-
-
 @pytest.fixture
 def todo():
     """A ToDo connected to the tester's own database, with an empty
