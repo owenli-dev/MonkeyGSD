@@ -308,3 +308,16 @@ def test_delete_still_works_after_rejected_missing(todo):
     todo.delete(GROCERIES)
 
     assert all_tasks(todo) == []
+
+
+@needs_db
+def test_delete_matches_item_only(todo):
+    """T-DEL-06, delete(): it matches by item, regardless of the
+    task's other fields."""
+
+    todo.add(GROCERIES)
+    different_fields = GROCERIES._replace(type="Errands")
+
+    todo.delete(different_fields)
+
+    assert all_tasks(todo) == []
