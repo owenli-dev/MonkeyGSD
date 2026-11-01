@@ -11,7 +11,7 @@ persist changes into the database.
 """
 
 import os
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple
 
@@ -164,6 +164,38 @@ class ToDo:
         except Exception:
             self.connection.rollback()
             raise
+
+    def _get_tasks_due_by(self, due_date: date) -> list[Task]:
+        """Return unfinished tasks due on the given calendar date."""
+
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """-- sql
+                    SELECT item, `type`, started, due, done
+                    FROM ToDoData
+                    WHERE done IS NULL AND DATE(due) = %s
+                    """,
+                    (due_date,),
+                )
+                return [Task(**row) for row in cursor.fetchall()]
+
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def today(self) -> list[Task]:
+        """Return unfinished tasks due today."""
+
+        return self._get_tasks_due_by(date.today())
+
+    def tomorrow(self) -> list[Task]:
+        """Return unfinished tasks due tomorrow."""
+
+        return self._get_tasks_due_by(date.today() + timedelta(days=1))
     
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
