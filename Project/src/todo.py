@@ -106,7 +106,7 @@ class ToDo:
             self.connection.rollback()
             raise  # includes the ValueError above, after releasing the lock
 
-        
+
     def delete(self, task: Task) -> None:
         """Delete an existing task, matched by its item. The item must
         already exist."""
@@ -137,7 +137,7 @@ class ToDo:
         except Exception:
             self.connection.rollback()
             raise  # includes the ValueError above, after releasing the lock
-        
+
     def next_task(self) -> Task | None:
         """Return the next upcoming unfinished task (earliest due date),
         or None if no unfinished tasks exist."""
@@ -187,16 +187,11 @@ class ToDo:
             self.connection.rollback()
             raise
 
-    def today(self) -> list[Task]:
-        """Return unfinished tasks due today."""
-
-        return self._get_tasks_due_by(date.today())
-
     def tomorrow(self) -> list[Task]:
         """Return unfinished tasks due tomorrow."""
 
         return self._get_tasks_due_by(date.today() + timedelta(days=1))
-    
+
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
 
