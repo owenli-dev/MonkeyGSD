@@ -11,7 +11,7 @@ persist changes into the database.
 """
 
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple
 
@@ -193,6 +193,11 @@ class ToDo:
         """Return unfinished tasks due today, or an empty list if none."""
 
         return self._get_tasks_due_by(date.today())
+
+    def tomorrow(self) -> list[Task]:
+        """Return unfinished tasks due tomorrow."""
+
+        return self._get_tasks_due_by(date.today() + timedelta(days=1))
 
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
