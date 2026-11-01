@@ -137,7 +137,34 @@ class ToDo:
         except Exception:
             self.connection.rollback()
             raise  # includes the ValueError above, after releasing the lock
+        
+    def next_task(self) -> Task | None:
+        """Return the next upcoming unfinished task (earliest due date),
+        or None if no unfinished tasks exist."""
 
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """-- sql
+                    SELECT item, `type`, started, due, done
+                    FROM ToDoData
+                    WHERE done IS NULL
+                    ORDER BY due ASC
+                    LIMIT 1
+                    """
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    return None
+                return Task(**row)
+
+        except Exception:
+            self.connection.rollback()
+            raise
+    
     def connect_db(self) -> None:
         """Connect to DB using credentials from the environment."""
 
