@@ -1,18 +1,11 @@
 """
-test_todo_tomorrow.py
+test_tomorrow.py
 
-Black-box tests for ToDo.tomorrow(), written from the spec before the
-implementation exists:
-
-    tomorrow() -- Returns the list of unfinished tasks due tomorrow.
+Tests for `ToDo.tomorrow`. See docstring in `__init__.py`.
 
 Decisions carried over from earlier labs: only the date part of `due`
 matters (any time of day tomorrow counts), and nothing due tomorrow is
 an empty list, not None and not an exception.
-
-Kept in its own file so it doesn't conflict with the other functions'
-tests in test_todo.py; it reuses that file's fixtures. Same rule: run
-against YOUR OWN test database, never team_11.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -20,7 +13,7 @@ from datetime import date, datetime, time, timedelta
 import pytest
 
 from src.todo import Task, ToDo
-from test_todo import all_tasks, db, needs_db, todo  # noqa: F401 (fixtures)
+from todo import all_tasks, db, needs_db, todo
 
 TODAY = date.today()
 TOMORROW = TODAY + timedelta(days=1)
