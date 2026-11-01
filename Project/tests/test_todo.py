@@ -89,6 +89,7 @@ def all_tasks(db):
 
 # add(task) -----------------------------------------------------------
 
+
 def test_add_without_connection_raises():
     """T-ADD-01, add(): calling add() before connect_db() raises
     ValueError instead of failing somewhere inside pymysql."""
@@ -154,7 +155,9 @@ def test_add_still_works_after_rejected_duplicate(todo):
 
     assert sorted(all_tasks(todo)) == sorted([GROCERIES, REPORT])
 
+
 # update(task) --------------------------------------------------------
+
 
 def test_update_without_connection_raises():
     """T-UPD-01, update(): calling update() before connect_db() raises
@@ -241,7 +244,9 @@ def test_update_still_works_after_rejected_missing(todo):
     todo.update(updated)
     assert all_tasks(todo) == [updated]
 
+
 # delete(task) --------------------------------------------------------
+
 
 def test_delete_without_connection_raises():
     """T-DEL-01, delete(): calling delete() before connect_db() raises
@@ -326,6 +331,7 @@ def test_delete_matches_item_only(todo):
 
 
 # next_task() ---------------------------------------------------------
+
 
 def test_next_task_without_connection_raises():
     """T-NEXT-01: a disconnected call raises the established ValueError."""
@@ -502,7 +508,9 @@ def test_next_task_reads_tasks_from_another_connection(todo):
     finally:
         reader.close_db()
 
+
 # today() -------------------------------------------------------------
+
 
 def test_today_without_connection_raises():
     """T-TODAY-01: a disconnected call raises the established ValueError."""
