@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}To-do list{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><h1>To-do list</h1>
+    <nav aria-label="Task views">
+      {% for key, label in [('all', 'All tasks'), ('today', 'Today'), ('tomorrow', 'Tomorrow'), ('next', 'Next task')] %}
+      <a href="{{ url_for('index', view=key) }}" {% if view == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <a href="{{ url_for('add_task') }}">Add task</a>
+    </nav>
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
