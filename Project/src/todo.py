@@ -167,6 +167,37 @@ class ToDo:
             self.connection.rollback()
             raise
 
+    def all_tasks(self) -> list[Task]:
+        """Return all tasks, including completed tasks, in due-date order."""
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT item, `type`, started, due, done FROM ToDoData "
+                    "ORDER BY due ASC, item ASC"
+                )
+                return [Task(**row) for row in cursor.fetchall()]
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def get_task(self, item: str) -> Task | None:
+        """Look up a task by its unique item string."""
+        if self.connection is None:
+            raise ValueError("Not connected to the database")
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT item, `type`, started, due, done FROM ToDoData "
+                    "WHERE item = %s", (item,),
+                )
+                row = cursor.fetchone()
+                return Task(**row) if row else None
+        except Exception:
+            self.connection.rollback()
+            raise
+
     def _get_tasks_due_by(self, due_date: date) -> list[Task]:
         """Return unfinished tasks due on the given calendar date."""
 
@@ -242,6 +273,9 @@ class ToDo:
             database=os.environ["SE101_DB_NAME"],
             ssl={"ca": ca},
             cursorclass=pymysql.cursors.DictCursor,
+            connect_timeout=10,
+            read_timeout=10,
+            write_timeout=10,
         )
 
     def close_db(self) -> None:
