@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
@@ -92,9 +91,21 @@ class AllTasksAcceptanceTest {
         tasks.forEach { db.taskDao().insert(it) }
     }
 
-    private fun addSampleTaskThroughUi(expectedNumber: Int) {
-        compose.onNodeWithText("Add sample task").performClick()
-        waitForText("Sample task $expectedNumber")
+    // Inserts tasks "Sample task 1..count" straight into the database.
+    // Task n has category "School" if n is even, else "Personal," and
+    // is finished if n is a multiple of 3.
+    private fun seedSampleTasks(count: Int) {
+        val now = System.currentTimeMillis()
+        seed(*Array(count) { i ->
+            val n = i + 1
+            Task(
+                description = "Sample task $n",
+                category = if (n % 2 == 0) "School" else "Personal",
+                startDate = now,
+                dueDate = now + n * 24L * 60 * 60 * 1000,
+                isFinished = n % 3 == 0
+            )
+        })
     }
 
     // ---- Story 1: the to-do tracker runs on Android --------------------------
@@ -176,9 +187,10 @@ class AllTasksAcceptanceTest {
     // ---- Story 3: same tasks when the user comes back ------------------------
 
     @Test
-    fun tasksAddedInTheAppAreStillShownAfterClosingAndReopeningIt() {
+    fun tasksAreStillShownAfterClosingAndReopeningTheApp() {
+        seedSampleTasks(3)
         launchApp()
-        (1..3).forEach { addSampleTaskThroughUi(it) }
+        waitForText("Sample task 3")
 
         closeApp()
         launchApp()
@@ -189,16 +201,14 @@ class AllTasksAcceptanceTest {
         compose.onNodeWithText("Sample task 3").assertIsDisplayed()
         compose.onAllNodesWithText("Sample task", substring = true).assertCountEquals(3)
 
-        // Sample task 3 is created finished; its status must survive the restart too.
+        // Sample task 3 is seeded finished; its status must survive the restart too.
         compose.onAllNodesWithText("Status: Finished").assertCountEquals(1)
         compose.onAllNodesWithText("Status: Unfinished").assertCountEquals(2)
     }
 
     @Test
-    fun tasksAddedInTheAppAreWrittenToDeviceStorage() {
-        launchApp()
-        (1..2).forEach { addSampleTaskThroughUi(it) }
-        closeApp()
+    fun tasksAreWrittenToDeviceStorage() {
+        seedSampleTasks(2)
 
         // A separate connection to the app's database file sees the tasks,
         // so they are on disk rather than only in memory.

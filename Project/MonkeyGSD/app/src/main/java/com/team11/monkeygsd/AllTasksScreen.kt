@@ -26,12 +26,7 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("All tasks") }) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { vm.addSampleTask() }) {
-                Text("Add sample task")
-            }
-        }
+        topBar = { TopAppBar(title = { Text("All tasks") }) }
     ) { padding ->
         if (tasks.isEmpty()) {
             Box(
