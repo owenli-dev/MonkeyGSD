@@ -14,11 +14,16 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
 
 // Dates are typed as plain text for now;
 // Material date/time pickers are planned for a later change.
 private const val DATE_HINT = "2030-01-21 17:02"
+
+// STRICT rejects nonexistent dates (e.g. Feb 29 in a non-leap year)
+// instead of silently shifting them to the last day of the month.
 private val inputFormat = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+    .withResolverStyle(ResolverStyle.STRICT)
 
 /** Parses [DATE_HINT]-formatted text in the system
  * time zone to epoch millis, or null if invalid. */
