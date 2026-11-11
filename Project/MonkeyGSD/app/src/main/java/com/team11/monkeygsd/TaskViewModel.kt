@@ -38,4 +38,8 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
     }
+
+    fun deleteTask(task: Task) {
+        viewModelScope.launch { dao.delete(task) }
+    }
 }

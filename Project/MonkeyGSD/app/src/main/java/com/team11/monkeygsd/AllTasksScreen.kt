@@ -26,6 +26,8 @@ private fun formatDate(millis: Long): String =
 fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    // Id of the task waiting for delete confirmation (null = no dialog).
+    var pendingDeleteId by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("All tasks") }) },
@@ -46,7 +48,9 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(tasks, key = { it.id }) { TaskRow(it) }
+                items(tasks, key = { it.id }) { task ->
+                    TaskRow(task, onDelete = { pendingDeleteId = task.id })
+                }
             }
         }
     }
@@ -57,10 +61,32 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
             onAdd = vm::addTask
         )
     }
+
+    tasks.firstOrNull { it.id == pendingDeleteId }?.let { task ->
+        DeleteTaskDialog(
+            task = task,
+            onConfirm = {
+                vm.deleteTask(task)
+                pendingDeleteId = null
+            },
+            onDismiss = { pendingDeleteId = null }
+        )
+    }
 }
 
 @Composable
-private fun TaskRow(task: Task) {
+fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete task?") },
+        text = { Text("\"${task.description}\" will be permanently deleted. This cannot be undone.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun TaskRow(task: Task, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(
@@ -71,6 +97,9 @@ private fun TaskRow(task: Task) {
             Text("Category: ${task.category}")
             Text("Due: ${formatDate(task.dueDate)}")
             Text(if (task.isFinished) "Status: Finished" else "Status: Unfinished")
+            TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
+                Text("Delete")
+            }
         }
     }
 }

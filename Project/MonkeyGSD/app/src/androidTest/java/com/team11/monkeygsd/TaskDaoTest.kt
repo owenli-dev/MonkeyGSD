@@ -100,4 +100,36 @@ class TaskDaoTest {
 
         assertEquals(100, result.size)
     }
+
+    @Test
+    fun deleteRemovesOnlyThatTask() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("keep", 1000L))
+        dao.insert(task("remove", 2000L))
+        val toRemove = dao.getAll().first().single { it.description == "remove" }
+
+        assertEquals(1, dao.delete(toRemove))
+
+        val result = dao.getAll().first()
+        assertEquals(listOf("keep"), result.map { it.description })
+    }
+
+    @Test
+    fun deletingTheLastTaskLeavesAnEmptyList() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("only", 1000L))
+
+        dao.delete(dao.getAll().first().single())
+
+        assertTrue(dao.getAll().first().isEmpty())
+    }
+
+    @Test
+    fun deletingAMissingTaskChangesNothing() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("keep", 1000L))
+
+        assertEquals(0, dao.delete(task("never inserted", 1000L).copy(id = 999)))
+        assertEquals(1, dao.getAll().first().size)
+    }
 }
