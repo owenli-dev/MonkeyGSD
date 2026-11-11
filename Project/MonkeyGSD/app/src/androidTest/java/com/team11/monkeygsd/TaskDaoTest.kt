@@ -132,4 +132,100 @@ class TaskDaoTest {
         assertEquals(0, dao.delete(task("never inserted", 1000L).copy(id = 999)))
         assertEquals(1, dao.getAll().first().size)
     }
+
+    @Test
+    fun updateKeepsTheIdAndChangesAllFieldsWithoutAddingARow() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("original", 1000L))
+        dao.insert(task("keep", 2000L))
+        val before = dao.getAll().first()
+        val original = before.single { it.description == "original" }
+        val updated = original.copy(
+            description = "renamed", category = "Personal", startDate = 123L,
+            dueDate = 3000L, isFinished = true
+        )
+
+        assertEquals(1, dao.update(updated))
+
+        val saved = dao.getAll().first()
+        assertEquals(2, saved.size)
+        assertEquals(updated, saved.single { it.id == original.id })
+        assertEquals(before.single { it.description == "keep" }, saved.single { it.description == "keep" })
+    }
+
+    @Test
+    fun updateMatchesByIdWhenDescriptionsAreDuplicated() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("same", 1000L))
+        dao.insert(task("same", 2000L))
+        val before = dao.getAll().first()
+        val changed = before[1].copy(category = "Personal", dueDate = 3000L)
+
+        assertEquals(1, dao.update(changed))
+
+        assertEquals(listOf(before[0], changed), dao.getAll().first())
+    }
+
+    @Test
+    fun changingTheDueDateUpdatesTheListOrder() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("first", 1000L))
+        dao.insert(task("second", 2000L))
+        val first = dao.getAll().first().first()
+
+        dao.update(first.copy(dueDate = 3000L))
+
+        assertEquals(listOf("second", "first"), dao.getAll().first().map { it.description })
+    }
+
+    @Test
+    fun updatingAMissingTaskDoesNotInsertOrChangeAnotherTask() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("keep", 1000L))
+        val before = dao.getAll().first()
+
+        assertEquals(0, dao.update(task("keep", 2000L).copy(id = 999)))
+
+        assertEquals(before, dao.getAll().first())
+    }
+
+    @Test
+    fun updateCanReopenAFinishedTask() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("finished", 1000L, finished = true))
+        val reopened = dao.getAll().first().single().copy(isFinished = false)
+
+        assertEquals(1, dao.update(reopened))
+
+        assertEquals(reopened, dao.getAll().first().single())
+    }
+
+    @Test
+    fun updatedFieldsSurviveClosingAndReopeningTheDatabase() = runBlocking {
+        val name = "update-persistence-test.db"
+        context.deleteDatabase(name)
+        try {
+            val changed = Room.databaseBuilder(context, AppDatabase::class.java, name).build().let { first ->
+                try {
+                    first.taskDao().insert(task("original", 1000L))
+                    val updated = first.taskDao().getAll().first().single().copy(
+                        description = "updated", category = "Personal", startDate = 123L,
+                        dueDate = 3000L, isFinished = true
+                    )
+                    assertEquals(1, first.taskDao().update(updated))
+                    updated
+                } finally {
+                    first.close()
+                }
+            }
+            val reopened = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+            try {
+                assertEquals(changed, reopened.taskDao().getAll().first().single())
+            } finally {
+                reopened.close()
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
 }

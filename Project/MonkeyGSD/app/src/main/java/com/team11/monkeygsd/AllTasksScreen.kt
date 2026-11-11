@@ -26,6 +26,7 @@ private fun formatDate(millis: Long): String =
 fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var editingTaskId by rememberSaveable { mutableStateOf<Int?>(null) }
     // Id of the task waiting for delete confirmation (null = no dialog).
     var pendingDeleteId by rememberSaveable { mutableStateOf<Int?>(null) }
 
@@ -49,7 +50,11 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(tasks, key = { it.id }) { task ->
-                    TaskRow(task, onDelete = { pendingDeleteId = task.id })
+                    TaskRow(
+                        task,
+                        onEdit = { editingTaskId = task.id },
+                        onDelete = { pendingDeleteId = task.id }
+                    )
                 }
             }
         }
@@ -59,6 +64,14 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
         AddTaskDialog(
             onDismiss = { showAddDialog = false },
             onAdd = vm::addTask
+        )
+    }
+
+    tasks.firstOrNull { it.id == editingTaskId }?.let { task ->
+        EditTaskDialog(
+            task = task,
+            onDismiss = { editingTaskId = null },
+            onSave = vm::updateTask
         )
     }
 
@@ -86,7 +99,7 @@ fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun TaskRow(task: Task, onDelete: () -> Unit) {
+private fun TaskRow(task: Task, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(
@@ -97,8 +110,9 @@ private fun TaskRow(task: Task, onDelete: () -> Unit) {
             Text("Category: ${task.category}")
             Text("Due: ${formatDate(task.dueDate)}")
             Text(if (task.isFinished) "Status: Finished" else "Status: Unfinished")
-            TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
-                Text("Delete")
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = onEdit) { Text("Edit") }
+                TextButton(onClick = onDelete) { Text("Delete") }
             }
         }
     }

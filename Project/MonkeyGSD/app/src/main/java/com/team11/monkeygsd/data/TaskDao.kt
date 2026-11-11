@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -13,6 +14,10 @@ interface TaskDao {
 
     @Insert
     suspend fun insert(task: Task)
+
+    /** Updates [task] by id without inserting a new row if that id no longer exists. */
+    @Update
+    suspend fun update(task: Task): Int
 
     /** Deletes [task] (matched by id). Returns the number of rows removed: 1, or 0 if it no longer exists. */
     @Delete

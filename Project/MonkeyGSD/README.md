@@ -6,8 +6,9 @@ organising and reminding them of their tasks. Built by Team 11.
 ## Requirements
 
 - Android Studio (version: Rabbit 2)
-- JDK 17 (the JDK bundled with Android Studio works)
-- An Android emulator (Pixel device image, API 34 recommended)
+- JDK 25 (the JDK bundled with Android Studio works)
+- Android SDK Platform 37.0 for compilation (Gradle downloads missing build tools)
+- An Android emulator (Pixel device image, API 37 used for local testing)
 - About 8 GB RAM and 15 GB free disk space
 
 ## Build and run
@@ -21,20 +22,36 @@ organising and reminding them of their tasks. Built by Team 11.
 3. Wait for Gradle sync to finish (the first sync downloads dependencies
    and can take several minutes).
 4. Create an emulator if you don't have one:
-   **Tools → Device Manager → Create Device → Pixel → API 34**.
+   **Tools → Device Manager → Create Device → Pixel → API 37**.
 5. Press the green **Run** button (or Shift+F10) with the emulator selected.
+
+## Use the app
+
+- **Add task** opens a form for the description, category, start date, due date,
+  and finished status. Enter dates as `yyyy-MM-dd HH:mm` in the device's time zone.
+- **Edit** on a task opens the same form with its saved details filled in.
+  Change any details and press **Save**, or **Cancel** to discard the draft.
+  Changing the Finished checkbox completes or reopens the task.
+- Tasks keep their IDs when edited, so tasks with identical descriptions can
+  be edited independently. Changing the due date updates the list's due-date order.
+- **Delete** asks for confirmation before removing the selected task.
 
 ## Run the tests
 
-- Instrumented tests (database): start an emulator, then right-click
+- JVM date-parser tests: `./gradlew :app:testDebugUnitTest`.
+- Instrumented tests (database, dialogs, and app integration): start an emulator, then right-click
   `app/src/androidTest/...` and choose **Run Tests**, or run
-  `./gradlew connectedAndroidTest` from the project folder.
+  `./gradlew :app:connectedDebugAndroidTest` from the project folder.
+- Use a disposable test emulator: the app integration/acceptance tests clear its
+  task database before and after each test. Set `ANDROID_SERIAL` to its serial
+  number when multiple devices are connected.
 
 ## Project structure
 
 - `data/`: Room database (Task entity, TaskDao, AppDatabase)
 - `TaskViewModel.kt`: exposes tasks to the UI
 - `AllTasksScreen.kt`: the all-tasks screen (Jetpack Compose)
+- `AddTaskDialog.kt`, `EditTaskDialog.kt`: shared validated task form and edit wrapper
 
 ## Troubleshooting
 
