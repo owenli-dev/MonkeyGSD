@@ -1,5 +1,6 @@
 package com.team11.monkeygsd
 
+import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
 import android.content.Context
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
@@ -15,8 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.team11.monkeygsd.data.AppDatabase
 import com.team11.monkeygsd.data.Task
 import kotlinx.coroutines.flow.first
@@ -163,12 +164,20 @@ class DeleteTaskAcceptanceTest {
         launchWith(task("Prepare SE 101 demo", dueDay = 10))
         val before = storedTasks()
 
-        tapDeleteOnRow(0)
-        Espresso.pressBack()
+        // Exercise repeated window transitions without Espresso's root picker,
+        // which can select the unfocused activity behind the Compose dialog.
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        repeat(10) {
+            tapDeleteOnRow(0)
+            assertTrue("Android accepted the Back action", automation.performGlobalAction(GLOBAL_ACTION_BACK))
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()
+            }
 
-        dialog().assertDoesNotExist()
-        compose.onNodeWithText("Prepare SE 101 demo").assertIsDisplayed()
-        assertEquals(before, storedTasks())
+            dialog().assertDoesNotExist()
+            compose.onNodeWithText("Prepare SE 101 demo").assertIsDisplayed()
+            assertEquals(before, storedTasks())
+        }
     }
 
     @Test
