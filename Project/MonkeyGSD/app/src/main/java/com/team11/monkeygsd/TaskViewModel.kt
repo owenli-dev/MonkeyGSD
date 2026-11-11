@@ -16,19 +16,24 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
     val tasks: StateFlow<List<Task>> = dao.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // TEMPORARY: lets us create data to prove persistence.
-    // The real add form belongs to the FR2 issue.
-    fun addSampleTask() {
+    fun addTask(
+        description: String,
+        category: String,
+        startDate: Long,
+        dueDate: Long,
+        isFinished: Boolean = false
+    ) {
+        // Duplicate descriptions are allowed on purpose:
+        // tasks are identified by their auto-generated id,
+        // so no uniqueness check is done here.
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val n = tasks.value.size + 1
             dao.insert(
                 Task(
-                    description = "Sample task $n",
-                    category = if (n % 2 == 0) "School" else "Personal",
-                    startDate = now,
-                    dueDate = now + n * 24L * 60 * 60 * 1000,
-                    isFinished = n % 3 == 0   // some finished, some not
+                    description = description,
+                    category = category,
+                    startDate = startDate,
+                    dueDate = dueDate,
+                    isFinished = isFinished
                 )
             )
         }

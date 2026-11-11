@@ -52,6 +52,39 @@ class TaskDaoTest {
     }
 
     @Test
+    fun duplicateDescriptionsAreStoredAsSeparateTasks() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("same", 1000L))
+        dao.insert(task("same", 1000L))
+
+        val result = dao.getAll().first()
+
+        assertEquals(2, result.size)
+    }
+
+    @Test
+    fun insertedTaskKeepsAllFields() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(
+            Task(
+                description = "write report",
+                category = "Work",
+                startDate = 111L,
+                dueDate = 222L,
+                isFinished = true
+            )
+        )
+
+        val saved = dao.getAll().first().single()
+
+        assertEquals("write report", saved.description)
+        assertEquals("Work", saved.category)
+        assertEquals(111L, saved.startDate)
+        assertEquals(222L, saved.dueDate)
+        assertTrue(saved.isFinished)
+    }
+
+    @Test
     fun tasksSurviveClosingAndReopeningDatabase() = runBlocking {
         val name = "persistence-test.db"
         context.deleteDatabase(name)

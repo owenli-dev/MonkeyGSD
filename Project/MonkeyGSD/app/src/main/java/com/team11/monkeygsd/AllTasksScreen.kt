@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
@@ -24,12 +25,13 @@ private fun formatDate(millis: Long): String =
 @Composable
 fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("All tasks") }) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { vm.addSampleTask() }) {
-                Text("Add sample task")
+            ExtendedFloatingActionButton(onClick = { showAddDialog = true }) {
+                Text("Add task")
             }
         }
     ) { padding ->
@@ -47,6 +49,13 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                 items(tasks, key = { it.id }) { TaskRow(it) }
             }
         }
+    }
+
+    if (showAddDialog) {
+        AddTaskDialog(
+            onDismiss = { showAddDialog = false },
+            onAdd = vm::addTask
+        )
     }
 }
 
