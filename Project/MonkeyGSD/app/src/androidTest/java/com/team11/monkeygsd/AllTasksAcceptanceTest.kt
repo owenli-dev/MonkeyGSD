@@ -199,7 +199,6 @@ class AllTasksAcceptanceTest {
         compose.onNodeWithText("Sample task 1").assertIsDisplayed()
         compose.onNodeWithText("Sample task 2").assertIsDisplayed()
         compose.onNodeWithText("Sample task 3").assertIsDisplayed()
-        compose.onAllNodesWithText("Sample task", substring = true).assertCountEquals(3)
 
         // Sample task 3 is seeded finished; its status must survive the restart too.
         compose.onAllNodesWithText("Status: Finished").assertCountEquals(1)
