@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,23 +39,29 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
             }
         }
     ) { padding ->
-        if (tasks.isEmpty()) {
-            Box(
-                Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) { Text("No tasks yet") }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(tasks, key = { it.id }) { task ->
-                    TaskRow(
-                        task,
-                        onEdit = { editingTaskId = task.id },
-                        onDelete = { pendingDeleteId = task.id }
-                    )
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            NextTaskCard(
+                next = nextTask(tasks),
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
+            )
+            if (tasks.isEmpty()) {
+                Box(
+                    Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) { Text("No tasks yet") }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(tasks, key = { it.id }) { task ->
+                        TaskRow(
+                            task,
+                            onEdit = { editingTaskId = task.id },
+                            onDelete = { pendingDeleteId = task.id }
+                        )
+                    }
                 }
             }
         }
@@ -86,6 +93,33 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
         )
     }
 }
+
+/**
+ * FR5/FR6: pinned above the list. Shows the next unfinished task, or says that
+ * none remain. Its texts are prefixed ("Next up: ", "Due ") so they never match
+ * the exact description or "Due: " texts of the task rows below it.
+ */
+@Composable
+private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth().testTag(NEXT_TASK_CARD_TAG),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            if (next == null) {
+                Text(
+                    "No unfinished tasks. You're all caught up!",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            } else {
+                Text("Next up: ${next.description}", style = MaterialTheme.typography.titleMedium)
+                Text("Due ${formatDate(next.dueDate)}")
+            }
+        }
+    }
+}
+
+const val NEXT_TASK_CARD_TAG = "nextTaskCard"
 
 @Composable
 fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
