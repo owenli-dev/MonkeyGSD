@@ -26,6 +26,12 @@ private fun formatDate(millis: Long): String =
 @Composable
 fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
+    var showToday by rememberSaveable { mutableStateOf(false) }
+    var showTomorrow by rememberSaveable { mutableStateOf(false) }
+    val calendar = rememberCalendarDay()
+    val visibleTasks = filterTasksByDay(
+        tasks, showToday, showTomorrow, calendar.today, calendar.zone
+    )
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<Int?>(null) }
     // Id of the task waiting for delete confirmation (null = no dialog).
@@ -44,18 +50,40 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                 next = nextTask(tasks),
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
             )
-            if (tasks.isEmpty()) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = showToday,
+                    onClick = { showToday = !showToday },
+                    label = { Text("Today") }
+                )
+                FilterChip(
+                    selected = showTomorrow,
+                    onClick = { showTomorrow = !showTomorrow },
+                    label = { Text("Tomorrow") }
+                )
+            }
+            if (visibleTasks.isEmpty()) {
                 Box(
                     Modifier.fillMaxWidth().weight(1f),
                     contentAlignment = Alignment.Center
-                ) { Text("No tasks yet") }
+                ) {
+                    Text(when {
+                        showToday && showTomorrow -> "No unfinished tasks due today or tomorrow"
+                        showToday -> "No unfinished tasks due today"
+                        showTomorrow -> "No unfinished tasks due tomorrow"
+                        else -> "No tasks yet"
+                    })
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(tasks, key = { it.id }) { task ->
+                    items(visibleTasks, key = { it.id }) { task ->
                         TaskRow(
                             task,
                             onEdit = { editingTaskId = task.id },

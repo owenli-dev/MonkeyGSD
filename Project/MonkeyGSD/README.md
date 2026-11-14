@@ -35,10 +35,17 @@ organising and reminding them of their tasks. Built by Team 11.
 - Tasks keep their IDs when edited, so tasks with identical descriptions can
   be edited independently. Changing the due date updates the list's due-date order.
 - **Delete** asks for confirmation before removing the selected task.
+- **Today** and **Tomorrow** filter the list to unfinished tasks due on those
+  calendar dates in the device's time zone. Select both to see their union;
+  deselect both to return to all tasks, including finished tasks.
+- The **Next up** card remains global when filters are active. Adding, editing,
+  finishing, reopening, or deleting a task updates the filtered list automatically.
+- Filters survive screen recreation. The date refreshes at midnight, on returning
+  to the app, and when the device clock or time zone changes.
 
 ## Run the tests
 
-- JVM date-parser tests: `./gradlew :app:testDebugUnitTest`.
+- JVM date-parser, next-task, and day-filter tests: `./gradlew :app:testDebugUnitTest`.
 - Instrumented tests (database, dialogs, and app integration): start an emulator, then right-click
   `app/src/androidTest/...` and choose **Run Tests**, or run
   `./gradlew :app:connectedDebugAndroidTest` from the project folder.
