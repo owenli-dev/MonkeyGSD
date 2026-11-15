@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 
 private val dateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a")
 
-private fun formatDate(millis: Long): String =
+internal fun formatDate(millis: Long): String =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(dateFormat)
 
 @OptIn(ExperimentalMaterial3Api::class)
