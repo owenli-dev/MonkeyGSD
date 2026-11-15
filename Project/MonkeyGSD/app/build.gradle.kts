@@ -59,4 +59,5 @@ dependencies {
     ksp("androidx.room:room-compiler:$room")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2")
+    androidTestImplementation("androidx.work:work-testing:2.12.0")
 }
