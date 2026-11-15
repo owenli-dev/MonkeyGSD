@@ -49,9 +49,11 @@ import java.time.format.DateTimeFormatter
  */
 @RunWith(AndroidJUnit4::class)
 class AllTasksAcceptanceTest {
-
     @get:Rule
     val compose = createEmptyComposeRule()
+
+    @get:Rule
+    val notificationPermission = GrantNotificationPermissionRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val db get() = AppDatabase.getInstance(context)

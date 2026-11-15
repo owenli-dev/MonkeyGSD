@@ -48,6 +48,9 @@ class DeleteTaskAcceptanceTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val notificationPermission = GrantNotificationPermissionRule()
+
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val db get() = AppDatabase.getInstance(context)
     private var scenario: ActivityScenario<MainActivity>? = null
