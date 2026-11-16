@@ -28,9 +28,11 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     val tasks by vm.tasks.collectAsState()
     var showToday by rememberSaveable { mutableStateOf(false) }
     var showTomorrow by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val calendar = rememberCalendarDay()
-    val visibleTasks = filterTasksByDay(
-        tasks, showToday, showTomorrow, calendar.today, calendar.zone
+    val visibleTasks = searchTasks(
+        filterTasksByDay(tasks, showToday, showTomorrow, calendar.today, calendar.zone),
+        searchQuery
     )
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -49,6 +51,21 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
             NextTaskCard(
                 next = nextTask(tasks),
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
+            )
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Search tasks") },
+                singleLine = true,
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        TextButton(onClick = { searchQuery = "" }) { Text("Clear") }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+                    .testTag(SEARCH_FIELD_TAG)
             )
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -71,6 +88,8 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(when {
+                        searchQuery.isNotBlank() && tasks.isNotEmpty() ->
+                            "No tasks match \"${searchQuery.trim()}\""
                         showToday && showTomorrow -> "No unfinished tasks due today or tomorrow"
                         showToday -> "No unfinished tasks due today"
                         showTomorrow -> "No unfinished tasks due tomorrow"
@@ -148,6 +167,7 @@ private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
 }
 
 const val NEXT_TASK_CARD_TAG = "nextTaskCard"
+const val SEARCH_FIELD_TAG = "taskSearchField"
 
 @Composable
 fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
