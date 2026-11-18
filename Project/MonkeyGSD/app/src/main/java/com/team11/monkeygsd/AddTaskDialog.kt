@@ -17,8 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
 
-// Dates are typed as plain text for now;
-// Material date/time pickers are planned for a later change.
+// Dates can be typed, or chosen with the calendar button (see DateTimeField).
 private const val DATE_HINT = "2030-01-21 17:02"
 
 // STRICT rejects nonexistent dates (e.g. Feb 29 in a non-leap year)
@@ -37,7 +36,7 @@ internal fun parseDateTime(text: String): Long? = try {
     null
 }
 
-private fun formatInput(millis: Long): String =
+internal fun formatInput(millis: Long): String =
     Instant.ofEpochMilli(millis)
         .atZone(ZoneId.systemDefault())
         .format(inputFormat)
@@ -121,23 +120,19 @@ internal fun TaskFormDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = startText,
-                    onValueChange = { startText = it },
-                    label = { Text("Start date") },
+                DateTimeField(
+                    label = "Start date",
+                    text = startText,
+                    onTextChange = { startText = it },
                     isError = attempted && start == null,
-                    supportingText = { Text("Format: $DATE_HINT") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    supportingText = dateHelp(attempted && start == null)
                 )
-                OutlinedTextField(
-                    value = dueText,
-                    onValueChange = { dueText = it },
-                    label = { Text("Due date") },
+                DateTimeField(
+                    label = "Due date",
+                    text = dueText,
+                    onTextChange = { dueText = it },
                     isError = attempted && due == null,
-                    supportingText = { Text("Format: $DATE_HINT") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    supportingText = dateHelp(attempted && due == null)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = isFinished, onCheckedChange = { isFinished = it })
@@ -161,3 +156,8 @@ internal fun TaskFormDialog(
         }
     )
 }
+
+/** Hint under a date field; becomes a clear error message when the value is invalid. */
+internal fun dateHelp(invalid: Boolean): String =
+    if (invalid) "Not a valid date and time. Use: $DATE_HINT"
+    else "Format: $DATE_HINT"
