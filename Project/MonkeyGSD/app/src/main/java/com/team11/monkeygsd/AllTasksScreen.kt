@@ -1,6 +1,15 @@
 package com.team11.monkeygsd
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -40,53 +49,83 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     var pendingDeleteId by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("All tasks") }) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { showAddDialog = true }) {
-                Text("Add task")
+        topBar = {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                    Text("MONKEYGSD", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
+                    Text("All tasks", style = MaterialTheme.typography.headlineLarge)
+                }
+            }
+        },
+        bottomBar = {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center) {
+                    Button(onClick = { showAddDialog = true },
+                        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text("Add task")
+                    }
+                }
             }
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            NextTaskCard(
-                next = nextTask(tasks),
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
-            )
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Search tasks") },
-                singleLine = true,
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        TextButton(onClick = { searchQuery = "" }) { Text("Clear") }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp)
-                    .testTag(SEARCH_FIELD_TAG)
-            )
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = showToday,
-                    onClick = { showToday = !showToday },
-                    label = { Text("Today") }
+        Column(Modifier.fillMaxSize().padding(padding).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 840.dp)
+            .background(MaterialTheme.colorScheme.background)) {
+            val compactHeight = LocalConfiguration.current.screenHeightDp < 600
+            val largeText = LocalDensity.current.fontScale >= 1.3f
+            val headerModifier = if (compactHeight || largeText) {
+                Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.42f).dp)
+                    .verticalScroll(rememberScrollState())
+            } else Modifier
+            Column(headerModifier) {
+                NextTaskCard(
+                    next = nextTask(tasks),
+                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
                 )
-                FilterChip(
-                    selected = showTomorrow,
-                    onClick = { showTomorrow = !showTomorrow },
-                    label = { Text("Tomorrow") }
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Search tasks") },
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            TextButton(onClick = { searchQuery = "" }) { Text("Clear") }
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+                        .testTag(SEARCH_FIELD_TAG)
                 )
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        shape = RoundedCornerShape(50),
+                        selected = showToday,
+                        onClick = { showToday = !showToday },
+                        label = { Text("Today") }
+                    )
+                    FilterChip(
+                        shape = RoundedCornerShape(50),
+                        selected = showTomorrow,
+                        onClick = { showTomorrow = !showTomorrow },
+                        label = { Text("Tomorrow") }
+                    )
+                }
             }
             if (visibleTasks.isEmpty()) {
                 Box(
                     Modifier.fillMaxWidth().weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
+                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (searchQuery.isNotBlank()) "Try another search" else "Start with one task", style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(8.dp))
                     Text(when {
                         searchQuery.isNotBlank() && tasks.isNotEmpty() ->
                             "No tasks match \"${searchQuery.trim()}\""
@@ -94,12 +133,17 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         showToday -> "No unfinished tasks due today"
                         showTomorrow -> "No unfinished tasks due tomorrow"
                         else -> "No tasks yet"
-                    })
+                    }, style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Add a task or adjust your filters to get started.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(visibleTasks, key = { it.id }) { task ->
@@ -152,7 +196,12 @@ private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().testTag(NEXT_TASK_CARD_TAG),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.padding(20.dp)) {
+            if (LocalDensity.current.fontScale < 1.3f) {
+                Text("ONE THING AT A TIME", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary, letterSpacing = 1.sp)
+                Spacer(Modifier.height(8.dp))
+            }
             if (next == null) {
                 Text(
                     "No unfinished tasks. You're all caught up!",
@@ -160,7 +209,9 @@ private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
                 )
             } else {
                 Text("Next up: ${next.description}", style = MaterialTheme.typography.titleMedium)
-                Text("Due ${formatDate(next.dueDate)}")
+                Spacer(Modifier.height(6.dp))
+                Text("Due ${formatDate(next.dueDate)}", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -182,19 +233,35 @@ fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun TaskRow(task: Task, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(12.dp)) {
             Text(
                 text = task.description,
                 style = MaterialTheme.typography.titleMedium,
                 textDecoration = if (task.isFinished) TextDecoration.LineThrough else null
             )
-            Text("Category: ${task.category}")
-            Text("Due: ${formatDate(task.dueDate)}")
-            Text(if (task.isFinished) "Status: Finished" else "Status: Unfinished")
+            Spacer(Modifier.height(4.dp))
+            Text("Due: ${formatDate(task.dueDate)}", style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Category: ${task.category}", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (task.isFinished) "Status: Finished" else "Status: Unfinished",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Row(Modifier.align(Alignment.End)) {
                 TextButton(onClick = onEdit) { Text("Edit") }
-                TextButton(onClick = onDelete) { Text("Delete") }
+                TextButton(onClick = onDelete,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    Text("Delete")
+                }
             }
         }
     }

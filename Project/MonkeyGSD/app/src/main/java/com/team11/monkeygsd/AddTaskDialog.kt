@@ -1,6 +1,7 @@
 package com.team11.monkeygsd
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -100,7 +101,7 @@ internal fun TaskFormDialog(
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
                     value = description,
@@ -111,6 +112,7 @@ internal fun TaskFormDialog(
                         if (attempted && description.isBlank())
                             Text("Description is required")
                     },
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
@@ -118,6 +120,7 @@ internal fun TaskFormDialog(
                     onValueChange = { category = it },
                     label = { Text("Category") },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 DateTimeField(
@@ -141,7 +144,7 @@ internal fun TaskFormDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            Button(onClick = {
                 attempted = true
                 if (description.isNotBlank() && start != null && due != null) {
                     onSubmit(description, category, start, due, isFinished)
