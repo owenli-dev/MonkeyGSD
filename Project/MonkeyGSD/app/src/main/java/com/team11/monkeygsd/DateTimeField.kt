@@ -1,6 +1,8 @@
 package com.team11.monkeygsd
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -74,6 +76,7 @@ internal fun DateTimeField(
     val start = pickerStart(text, LocalDateTime.now())
 
     OutlinedTextField(
+        shape = RoundedCornerShape(12.dp),
         value = text,
         onValueChange = onTextChange,
         label = { Text(label) },
