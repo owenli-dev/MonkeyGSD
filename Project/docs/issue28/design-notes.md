@@ -1,7 +1,7 @@
 # Issue 28 — local visual proposal
 
-Status: local implementation for team review; visual direction and device choices
-still need team agreement. No GitLab changes or MR have been made.
+Status: implementation prepared for merge-request review. The two device sizes
+still need team agreement; independent testing and review remain pending.
 
 ## Review and direction
 
@@ -64,7 +64,7 @@ compact                     regular
 
 ## Review evidence
 
-Screenshots are local evidence for a future MR: `before.png`, `after-light.png`,
+Screenshots provide evidence for MR review: `before.png`, `after-light.png`,
 `add-dialog.png`, `large-text.png`, `compact-large-text.png`, and
 `dark-compact-large-text.png`, and `compact-add-dialog.png`. They use the existing sample task data.
 
@@ -81,6 +81,10 @@ previews, and ran local verification. Team approval and independent testing are
 not implied by these implementation checks.
 
 ## Final checks
+
+No new JVM unit tests were added: this change styles Compose screens and introduces
+no new business logic. Existing unit tests cover the unchanged core behavior;
+Android regression tests and visual checks validate the affected interface.
 
 Final branch verification: 62 JVM tests and 130 Android tests passed, with zero
 failures, errors, or skips. Debug builds and Android lint passed. The unchanged
