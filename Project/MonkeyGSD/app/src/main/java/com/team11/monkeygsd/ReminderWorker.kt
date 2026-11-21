@@ -15,7 +15,7 @@ import androidx.work.WorkerParameters
 
 /**
  * Posts the "task due soon" notification for one task. It is meant to be
- * scheduled for [REMINDER_LEAD_MILLIS] before the deadline (see [reminderTimeFor]).
+ * scheduled for the task's `reminderDeltaMinutes` before the deadline (see [reminderTimeFor]).
  * Everything it shows comes from its input data, so it needs no database access.
  */
 class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
