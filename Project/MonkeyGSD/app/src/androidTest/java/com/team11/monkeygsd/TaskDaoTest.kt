@@ -228,4 +228,35 @@ class TaskDaoTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test
+    fun reminderDeltaDefaultsToOneHourWhenNotSpecified() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("default", 1000L))
+
+        assertEquals(60, dao.getAll().first().single().reminderDeltaMinutes)
+    }
+
+    @Test
+    fun insertedTaskKeepsItsReminderDeltaIncludingTheFormLimits() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("smallest", 1000L).copy(reminderDeltaMinutes = 1))
+        dao.insert(task("largest", 2000L).copy(reminderDeltaMinutes = 9999 * 60 + 59))
+
+        assertEquals(
+            listOf(1, 9999 * 60 + 59),
+            dao.getAll().first().map { it.reminderDeltaMinutes }
+        )
+    }
+
+    @Test
+    fun updateChangesTheReminderDeltaAndNothingElse() = runBlocking {
+        val dao = db.taskDao()
+        dao.insert(task("remind me", 1000L))
+        val before = dao.getAll().first().single()
+
+        assertEquals(1, dao.update(before.copy(reminderDeltaMinutes = 30)))
+
+        assertEquals(before.copy(reminderDeltaMinutes = 30), dao.getAll().first().single())
+    }
 }

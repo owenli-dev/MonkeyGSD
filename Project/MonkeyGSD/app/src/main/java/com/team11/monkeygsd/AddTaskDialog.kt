@@ -3,13 +3,16 @@ package com.team11.monkeygsd
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.team11.monkeygsd.data.DEFAULT_REMINDER_MINUTES
 import com.team11.monkeygsd.data.Task
 import java.time.Instant
 import java.time.LocalDateTime
@@ -25,6 +28,9 @@ private const val DATE_HINT = "2030-01-21 17:02"
 // instead of silently shifting them to the last day of the month.
 private val inputFormat = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
     .withResolverStyle(ResolverStyle.STRICT)
+
+// Typing is capped at this many digits so the hours field can never exceed MAX_REMINDER_HOURS.
+private val REMINDER_HOURS_MAX_DIGITS = MAX_REMINDER_HOURS.toString().length
 
 /** Parses [DATE_HINT]-formatted text in the system
  * time zone to epoch millis, or null if invalid. */
@@ -55,7 +61,8 @@ fun AddTaskDialog(
         category: String,
         startDate: Long,
         dueDate: Long,
-        isFinished: Boolean
+        isFinished: Boolean,
+        reminderDeltaMinutes: Int
     ) -> Unit
 ) {
     TaskFormDialog(
@@ -72,7 +79,7 @@ internal fun TaskFormDialog(
     confirmLabel: String,
     initialTask: Task? = null,
     onDismiss: () -> Unit,
-    onSubmit: (String, String, Long, Long, Boolean) -> Unit
+    onSubmit: (String, String, Long, Long, Boolean, Int) -> Unit
 ) {
     var description by rememberSaveable(initialTask?.id) {
         mutableStateOf(initialTask?.description.orEmpty())
@@ -89,11 +96,27 @@ internal fun TaskFormDialog(
     var isFinished by rememberSaveable(initialTask?.id) {
         mutableStateOf(initialTask?.isFinished ?: false)
     }
+
+    // The reminder lead time is edited as two digit-only text fields (hours and minutes)
+    // and stored as total minutes. A new task starts at the default (1 hour, 0 minutes).
+    var reminderHours by rememberSaveable(initialTask?.id) {
+        mutableStateOf(
+            ((initialTask?.reminderDeltaMinutes ?: DEFAULT_REMINDER_MINUTES) / 60).toString()
+        )
+    }
+    var reminderMinutes by rememberSaveable(initialTask?.id) {
+        mutableStateOf(
+            ((initialTask?.reminderDeltaMinutes ?: DEFAULT_REMINDER_MINUTES) % 60).toString()
+        )
+    }
     // Errors are only shown after the first attempt to submit.
     var attempted by rememberSaveable(initialTask?.id) { mutableStateOf(false) }
 
     val start = parseFormDate(startText, initialTask?.startDate)
     val due = parseFormDate(dueText, initialTask?.dueDate)
+    val reminderDelta = parseReminderDelta(reminderHours, reminderMinutes)
+
+    val minutesOutOfRange = (reminderMinutes.toIntOrNull() ?: 0) > 59
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -137,6 +160,47 @@ internal fun TaskFormDialog(
                     isError = attempted && due == null,
                     supportingText = dateHelp(attempted && due == null)
                 )
+                // Short field labels plus this header keep the two fields readable
+                // side by side at large system font sizes.
+                Text(
+                    "Remind me before the due date",
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = reminderHours,
+                        onValueChange = { input ->
+                            reminderHours = input.filter { it in '0'..'9' }
+                                .take(REMINDER_HOURS_MAX_DIGITS)
+                        },
+                        label = { Text("Hours") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = attempted && reminderDelta == null && !minutesOutOfRange,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = reminderMinutes,
+                        onValueChange = { input ->
+                            reminderMinutes = input.filter { it in '0'..'9' }.take(2)
+                        },
+                        label = { Text("Minutes") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = attempted && reminderDelta == null,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (attempted && reminderDelta == null) {
+                    Text(
+                        if (minutesOutOfRange) "Minutes must be 0–59"
+                        else "Reminder must be at least 1 minute",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = isFinished, onCheckedChange = { isFinished = it })
                     Text("Finished")
@@ -146,8 +210,8 @@ internal fun TaskFormDialog(
         confirmButton = {
             Button(onClick = {
                 attempted = true
-                if (description.isNotBlank() && start != null && due != null) {
-                    onSubmit(description, category, start, due, isFinished)
+                if (description.isNotBlank() && start != null && due != null && reminderDelta != null) {
+                    onSubmit(description, category, start, due, isFinished, reminderDelta)
                     onDismiss()
                 }
             }) { Text(confirmLabel) }

@@ -14,13 +14,21 @@ class ReminderTimeTest {
     // so set now to Unix Epoch for convenience.
     private val now = 0L;
 
-    private fun task(dueDate: Long, isFinished: Boolean = false) = Task(
+    private val minute = 60 * 1000L
+
+    // Defaults to the 1 hour lead time the original tests assume.
+    private fun task(
+        dueDate: Long,
+        isFinished: Boolean = false,
+        reminderDeltaMinutes: Int = 60
+    ) = Task(
         id = 1,
         description = "Task",
         category = "School",
         startDate = 0L,
         dueDate = dueDate,
-        isFinished = isFinished
+        isFinished = isFinished,
+        reminderDeltaMinutes = reminderDeltaMinutes
     )
 
     @Test
@@ -80,5 +88,63 @@ class ReminderTimeTest {
         val original = task(now + 5 * hour)
         val moved = original.copy(dueDate = now + hour / 2)
         assertNull(reminderTimeFor(moved, now))
+    }
+
+    @Test
+    fun twoHourDeltaRemindsTwoHoursBeforeDeadline() {
+        val due = now + 5 * hour
+        assertEquals(due - 2 * hour, reminderTimeFor(task(due, reminderDeltaMinutes = 120), now))
+    }
+
+    @Test
+    fun oneMinuteDeltaRemindsOneMinuteBeforeDeadline() {
+        val due = now + 5 * hour
+        assertEquals(due - minute, reminderTimeFor(task(due, reminderDeltaMinutes = 1), now))
+    }
+
+    @Test
+    fun shortDeltaKeepsAReminderForATaskDueInUnderAnHour() {
+        // With the default 1 hour delta this task would have no reminder.
+        val due = now + 30 * minute
+        assertEquals(due - 5 * minute, reminderTimeFor(task(due, reminderDeltaMinutes = 5), now))
+    }
+
+    @Test
+    fun deltaEqualToTimeUntilDueHasNoReminder() {
+        assertNull(reminderTimeFor(task(now + 90 * minute, reminderDeltaMinutes = 90), now))
+    }
+
+    @Test
+    fun deltaLargerThanTimeUntilDueHasNoReminder() {
+        assertNull(reminderTimeFor(task(now + hour, reminderDeltaMinutes = 120), now))
+    }
+
+    @Test
+    fun customDeltaReminderOneMillisecondInTheFutureIsStillScheduled() {
+        val due = now + 30 * minute + 1
+        assertEquals(now + 1, reminderTimeFor(task(due, reminderDeltaMinutes = 30), now))
+    }
+
+    @Test
+    fun finishedTaskHasNoReminderWithACustomDelta() {
+        val finished = task(now + 5 * hour, isFinished = true, reminderDeltaMinutes = 30)
+        assertNull(reminderTimeFor(finished, now))
+    }
+
+    @Test
+    fun changingTheDeltaChangesTheReminderTime() {
+        val due = now + 5 * hour
+        val original = task(due)
+        assertEquals(due - hour, reminderTimeFor(original, now))
+        assertEquals(due - 15 * minute, reminderTimeFor(original.copy(reminderDeltaMinutes = 15), now))
+    }
+
+    @Test
+    fun largestFormDeltaDoesNotOverflow() {
+        // 9999 hours 59 minutes is over Int.MAX_VALUE in milliseconds,
+        // so this fails if the conversion is done in Int arithmetic.
+        val delta = MAX_REMINDER_HOURS * 60 + 59
+        val due = now + delta * minute + minute
+        assertEquals(now + minute, reminderTimeFor(task(due, reminderDeltaMinutes = delta), now))
     }
 }
