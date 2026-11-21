@@ -89,7 +89,7 @@ class AddTaskAcceptanceTest {
 
     private fun fill(entry: Entry) {
         enter("Description", entry.description)
-        enter("Category", entry.category)
+        compose.pickCategory(entry.category)
         enter("Start date", entry.start.format(inputFormat))
         enter("Due date", entry.due.format(inputFormat))
         if (entry.finished) {

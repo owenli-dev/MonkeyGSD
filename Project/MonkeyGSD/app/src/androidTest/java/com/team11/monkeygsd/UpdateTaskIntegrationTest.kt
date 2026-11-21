@@ -84,7 +84,7 @@ class UpdateTaskIntegrationTest {
         val start = LocalDateTime.of(2030, 1, 17, 10, 30)
         val due = LocalDateTime.of(2030, 1, 19, 23, 59)
         enter("Description", "Revised study plan")
-        enter("Category", "Work")
+        compose.pickCategory("Work")
         enter("Start date", "2030-01-17 10:30")
         enter("Due date", "2030-01-19 23:59")
         compose.onNode(isToggleable()).performScrollTo().performClick()

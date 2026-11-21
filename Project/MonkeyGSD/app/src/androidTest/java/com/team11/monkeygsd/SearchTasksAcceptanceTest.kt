@@ -130,7 +130,7 @@ class SearchTasksAcceptanceTest {
     private fun addThroughForm(description: String, day: LocalDate) {
         compose.onNode(button("Add task")).performClick()
         change("Description", description)
-        change("Category", "School")
+        compose.pickCategory("School")
         change("Start date", today.minusDays(1).atTime(9, 0).format(inputFormat))
         change("Due date", day.atTime(18, 0).format(inputFormat))
         compose.onNode(button("Add", inDialog = true)).performClick()
@@ -312,26 +312,26 @@ class SearchTasksAcceptanceTest {
     @Test fun deletingOneDuplicateMatchKeepsTheOtherAndPersistsAfterReopening() {
         launchWith(
             task("Groceries", hour = 8),
-            task("Study", hour = 9, category = "Math"),
-            task("Study", hour = 10, category = "Physics")
+            task("Study", hour = 9, category = "Health"),
+            task("Study", hour = 10, category = "Work")
         )
         val before = storedTasks()
         search("study")
         compose.onAllNodes(button("Delete"))[0].performClick()
         compose.onNode(button("Delete", inDialog = true)).performClick()
         compose.waitUntil(10_000) { storedTasks().size == 2 }
-        waitForNoText("Category: Math")
+        waitForNoText("Category: Health")
         compose.onNodeWithText("Study").assertIsDisplayed()
-        compose.onNodeWithText("Category: Physics").assertIsDisplayed()
-        assertEquals(before.filter { it.category != "Math" }, storedTasks())
+        compose.onNodeWithText("Category: Work").assertIsDisplayed()
+        assertEquals(before.filter { it.category != "Health" }, storedTasks())
 
         scenario!!.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitForText("Groceries")
         search("study")
         compose.onNodeWithText("Study").assertIsDisplayed()
-        compose.onNodeWithText("Category: Math").assertDoesNotExist()
-        assertEquals(before.filter { it.category != "Math" }, storedTasks())
+        compose.onNodeWithText("Category: Health").assertDoesNotExist()
+        assertEquals(before.filter { it.category != "Health" }, storedTasks())
     }
 
     @Test fun addingTasksThroughTheFormUpdatesSearchWithoutClearingIt() {
