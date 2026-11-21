@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.team11.monkeygsd.data.AppDatabase
+import com.team11.monkeygsd.data.DEFAULT_REMINDER_MINUTES
 import com.team11.monkeygsd.data.Task
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
         category: String,
         startDate: Long,
         dueDate: Long,
-        isFinished: Boolean = false
+        isFinished: Boolean = false,
+        reminderDeltaMinutes: Int = DEFAULT_REMINDER_MINUTES
     ) {
         // Duplicate descriptions are allowed on purpose:
         // tasks are identified by their auto-generated id,
@@ -33,7 +35,8 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
                 category = category,
                 startDate = startDate,
                 dueDate = dueDate,
-                isFinished = isFinished
+                isFinished = isFinished,
+                reminderDeltaMinutes = reminderDeltaMinutes
             )
             val id = dao.insert(task)
             reminders.sync(task.copy(id = id.toInt()))
