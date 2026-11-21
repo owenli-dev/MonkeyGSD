@@ -10,13 +10,17 @@ fun EditTaskDialog(task: Task, onDismiss: () -> Unit, onSave: (Task) -> Unit) {
         confirmLabel = "Save",
         initialTask = task,
         onDismiss = onDismiss,
-        onSubmit = { description, category, startDate, dueDate, isFinished ->
+        onSubmit = {
+            description, category,
+            startDate, dueDate, isFinished,
+            reminderDeltaMinutes ->
             onSave(task.copy(
                 description = description,
                 category = category,
                 startDate = startDate,
                 dueDate = dueDate,
-                isFinished = isFinished
+                isFinished = isFinished,
+                reminderDeltaMinutes = reminderDeltaMinutes
             ))
         }
     )
