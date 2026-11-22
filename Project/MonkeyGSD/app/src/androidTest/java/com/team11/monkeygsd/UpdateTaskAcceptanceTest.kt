@@ -120,7 +120,7 @@ class UpdateTaskAcceptanceTest {
         val original = storedTasks().single()
         openEdit()
         change("Description", "Submit final report")
-        change("Category", "Work")
+        compose.pickCategory("Work")
         change("Due date", "2030-01-20 18:30")
         save()
         waitForDescription("Submit final report")
@@ -139,7 +139,7 @@ class UpdateTaskAcceptanceTest {
         val before = storedTasks()
         openEdit()
         change("Description", "Unsaved changes")
-        change("Category", "Personal")
+        compose.pickCategory("Personal")
         change("Due date", "2030-01-25 10:00")
         compose.onNodeWithText("Cancel").performClick()
 

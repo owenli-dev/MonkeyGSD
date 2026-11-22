@@ -250,7 +250,7 @@ private fun TaskRow(task: Task, onEdit: () -> Unit, onDelete: () -> Unit) {
                 fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Category: ${task.category}", style = MaterialTheme.typography.bodyMedium,
+                Text("Category: ${displayCategory(task.category)}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(if (task.isFinished) "Status: Finished" else "Status: Unfinished",
                     style = MaterialTheme.typography.bodyMedium,

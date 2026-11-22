@@ -137,15 +137,15 @@ class TodayTomorrowAcceptanceTest {
 
     @Test fun duplicateDescriptionsAreFilteredByTheirOwnDueDates() {
         launchWith(
-            task("Study", millis(today, 18), category = "Math"),
-            task("Study", millis(tomorrow, 18), category = "Physics")
+            task("Study", millis(today, 18), category = "School"),
+            task("Study", millis(tomorrow, 18), category = "Work")
         )
 
         compose.onNodeWithText("Today").performClick()
 
         assertEquals(1, compose.onAllNodesWithText("Study").fetchSemanticsNodes().size)
-        compose.onNodeWithText("Category: Math").assertIsDisplayed()
-        compose.onNodeWithText("Category: Physics").assertDoesNotExist()
+        compose.onNodeWithText("Category: School").assertIsDisplayed()
+        compose.onNodeWithText("Category: Work").assertDoesNotExist()
     }
 
     @Test fun filteredTasksStayInDueDateOrder() {
@@ -171,7 +171,7 @@ class TodayTomorrowAcceptanceTest {
 
         compose.onNode(rowButton("Add task")).performClick()
         fill("Description", "Added for today")
-        fill("Category", "School")
+        compose.pickCategory("School")
         fill("Due date", today.atTime(18, 0).format(inputFormat))
         compose.onNode(dialogButton("Add")).performClick()
         waitUntilShown("Added for today")
@@ -179,7 +179,7 @@ class TodayTomorrowAcceptanceTest {
 
         compose.onNode(rowButton("Add task")).performClick()
         fill("Description", "Added for tomorrow")
-        fill("Category", "School")
+        compose.pickCategory("School")
         fill("Due date", tomorrow.atTime(18, 0).format(inputFormat))
         compose.onNode(dialogButton("Add")).performClick()
         compose.waitUntil(10_000) { storedTasks().size == 3 }

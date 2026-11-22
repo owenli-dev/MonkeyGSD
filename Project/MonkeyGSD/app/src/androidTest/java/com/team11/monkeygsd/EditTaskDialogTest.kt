@@ -75,7 +75,7 @@ class EditTaskDialogTest {
         val start = LocalDateTime.of(2030, 1, 21, 10, 30)
         val due = LocalDateTime.of(2030, 1, 28, 23, 59)
         enter("Description", "Updated demo")
-        enter("Category", "Work")
+        compose.pickCategory("Work")
         enter("Start date", start.format(inputFormat))
         enter("Due date", due.format(inputFormat))
         compose.onNode(isToggleable()).performScrollTo().performClick()
@@ -162,7 +162,7 @@ class EditTaskDialogTest {
             EditTaskDialog(original, onDismiss = { dismissed = true }, onSave = { saved = it })
         }
         enter("Description", "Draft after rotation")
-        enter("Category", "Personal")
+        compose.pickCategory("Personal")
         enter("Due date", "2030-01-28 23:59")
         compose.onNode(isToggleable()).performScrollTo().performClick()
 

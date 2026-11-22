@@ -84,8 +84,10 @@ internal fun TaskFormDialog(
     var description by rememberSaveable(initialTask?.id) {
         mutableStateOf(initialTask?.description.orEmpty())
     }
+    // Holds the raw stored value until the user picks from the list, so editing a task
+    // without touching its category never rewrites an older free-text value.
     var category by rememberSaveable(initialTask?.id) {
-        mutableStateOf(initialTask?.category.orEmpty())
+        mutableStateOf(initialTask?.category ?: DEFAULT_CATEGORY)
     }
     var startText by rememberSaveable(initialTask?.id) {
         mutableStateOf(formatInput(initialTask?.startDate ?: System.currentTimeMillis()))
@@ -138,14 +140,7 @@ internal fun TaskFormDialog(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = { category = it },
-                    label = { Text("Category") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                CategoryPicker(stored = category, onPick = { category = it })
                 DateTimeField(
                     label = "Start date",
                     text = startText,

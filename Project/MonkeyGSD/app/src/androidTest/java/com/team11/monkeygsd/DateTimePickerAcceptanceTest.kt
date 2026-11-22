@@ -292,7 +292,7 @@ class DateTimePickerAcceptanceTest {
         launchEmpty()
         openAdd()
         change("Description", "Zone task")
-        change("Category", "School")
+        compose.pickCategory("School")
         change("Start date", START)
         change("Due date", DUE)
         pick("Start date", 5)
