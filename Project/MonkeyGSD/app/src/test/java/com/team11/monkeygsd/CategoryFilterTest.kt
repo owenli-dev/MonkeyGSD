@@ -67,4 +67,24 @@ class CategoryFilterTest {
     fun selectingEveryCategoryKeepsEveryTask() {
         assertEquals(all, filterTasksByCategory(all, TASK_CATEGORIES))
     }
+
+    // ---- hasActiveFilters (decides whether "Clear filters" is shown) ----
+
+    @Test
+    fun nothingSelectedMeansNoActiveFilters() {
+        assertEquals(false, hasActiveFilters(false, false, "", emptyList()))
+    }
+
+    @Test
+    fun blankSearchAloneIsNotAnActiveFilter() {
+        assertEquals(false, hasActiveFilters(false, false, "   ", emptyList()))
+    }
+
+    @Test
+    fun eachFilterOnItsOwnCountsAsActive() {
+        assertEquals(true, hasActiveFilters(true, false, "", emptyList()))
+        assertEquals(true, hasActiveFilters(false, true, "", emptyList()))
+        assertEquals(true, hasActiveFilters(false, false, "lab", emptyList()))
+        assertEquals(true, hasActiveFilters(false, false, "", listOf("School")))
+    }
 }

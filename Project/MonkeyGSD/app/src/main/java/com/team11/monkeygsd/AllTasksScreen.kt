@@ -143,6 +143,20 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         )
                     }
                 }
+                // Only offered while something is filtering the list.
+                if (hasActiveFilters(showToday, showTomorrow, searchQuery, selectedCategories)) {
+                    TextButton(
+                        onClick = {
+                            showToday = false
+                            showTomorrow = false
+                            searchQuery = ""
+                            selectedCategories = emptyList()
+                        },
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    ) {
+                        Text("Clear filters")
+                    }
+                }
             }
             if (visibleTasks.isEmpty()) {
                 Box(
