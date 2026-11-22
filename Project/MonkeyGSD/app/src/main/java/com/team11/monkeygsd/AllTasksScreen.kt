@@ -1,5 +1,6 @@
 package com.team11.monkeygsd
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,9 +39,14 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     var showToday by rememberSaveable { mutableStateOf(false) }
     var showTomorrow by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    // Selected category chips (empty = no category filter). A List so it can be saved.
+    var selectedCategories by rememberSaveable { mutableStateOf(listOf<String>()) }
     val calendar = rememberCalendarDay()
     val visibleTasks = searchTasks(
-        filterTasksByDay(tasks, showToday, showTomorrow, calendar.today, calendar.zone),
+        filterTasksByCategory(
+            filterTasksByDay(tasks, showToday, showTomorrow, calendar.today, calendar.zone),
+            selectedCategories
+        ),
         searchQuery
     )
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -116,6 +122,27 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         label = { Text("Tomorrow") }
                     )
                 }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .testTag(CATEGORY_FILTERS_TAG),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TASK_CATEGORIES.forEach { category ->
+                        FilterChip(
+                            shape = RoundedCornerShape(50),
+                            selected = category in selectedCategories,
+                            onClick = {
+                                selectedCategories =
+                                    if (category in selectedCategories) selectedCategories - category
+                                    else selectedCategories + category
+                            },
+                            label = { Text(category) }
+                        )
+                    }
+                }
             }
             if (visibleTasks.isEmpty()) {
                 Box(
@@ -129,6 +156,10 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                     Text(when {
                         searchQuery.isNotBlank() && tasks.isNotEmpty() ->
                             "No tasks match \"${searchQuery.trim()}\""
+                        selectedCategories.isNotEmpty() && tasks.isNotEmpty() &&
+                            (showToday || showTomorrow) -> "No unfinished tasks match the selected filters"
+                        selectedCategories.isNotEmpty() && tasks.isNotEmpty() ->
+                            "No tasks in the selected categories"
                         showToday && showTomorrow -> "No unfinished tasks due today or tomorrow"
                         showToday -> "No unfinished tasks due today"
                         showTomorrow -> "No unfinished tasks due tomorrow"
@@ -219,6 +250,7 @@ private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
 
 const val NEXT_TASK_CARD_TAG = "nextTaskCard"
 const val SEARCH_FIELD_TAG = "taskSearchField"
+const val CATEGORY_FILTERS_TAG = "categoryFilters"
 
 @Composable
 fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {
