@@ -9,6 +9,7 @@ import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.espresso.Espresso.pressBack
 import com.team11.monkeygsd.data.AppDatabase
 import com.team11.monkeygsd.data.Task
 import kotlinx.coroutines.flow.first
@@ -71,7 +72,18 @@ class CategoryFilterAcceptanceTest {
         compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
     }
     private fun chip(label: String) = compose.onNode(hasText(label, substring = false) and selectable)
-    private fun choose(category: String) { chip(category).performScrollTo().performClick() }
+    private fun categoryButton() = compose.onNodeWithTag("categoryFilters")
+    private fun categoryOption(category: String) =
+        compose.onNodeWithTag("categoryFilterOption:$category")
+    private fun assertCategoryLabel(label: String) {
+        categoryButton().assertTextContains("$label ▼")
+    }
+    private fun choose(category: String) {
+        categoryButton().performClick()
+        categoryOption(category).performClick()
+        // The menu deliberately stays open for multi-selection. Dismiss before using the list.
+        pressBack()
+    }
     private fun day(label: String) { chip(label).performClick() }
     private fun search(query: String) { compose.onNode(searchField).performTextReplacement(query) }
     private fun clearFilters() { compose.onNodeWithText("Clear filters").performClick() }
@@ -84,20 +96,53 @@ class CategoryFilterAcceptanceTest {
         hasText(label, substring = false) and hasClickAction() and
             if (inDialog) hasAnyAncestor(isDialog()) else !hasAnyAncestor(isDialog())
 
-    @Test fun everyCategoryHasAnInitiallyUnselectedChip() {
+    @Test fun dropdownOffersEveryCategoryWithNoInitialSelection() {
         launchWith(task("Read notes"))
-        categories.forEach { chip(it).performScrollTo().assertIsDisplayed().assertIsNotSelected() }
+        assertCategoryLabel("Category")
+        categoryButton().performClick()
+        categories.forEach { categoryOption(it).assertIsDisplayed() }
+        compose.onAllNodes(hasAnyAncestor(isPopup()) and hasClickAction()).assertCountEquals(5)
+        pressBack()
         absent("Clear filters")
         showRow("Read notes")
+    }
+    @Test fun menuStaysOpenForMultipleChoicesAndSummaryTracksSelections() {
+        launchWith(task("Personal task", "Personal", hour = 8),
+            task("School task", hour = 9), task("Work task", "Work", hour = 10))
+        categoryButton().performClick()
+        categoryOption("School").performClick()
+        categoryOption("Work").assertIsDisplayed().performClick()
+        categoryOption("Other").assertIsDisplayed()
+        pressBack()
+        assertCategoryLabel("2 categories")
+        showRow("School task"); showRow("Work task"); absent("Personal task")
+        choose("School")
+        assertCategoryLabel("Work")
+        showRow("Work task"); absent("School task")
+        choose("Work")
+        assertCategoryLabel("Category")
+        absent("Clear filters")
+        showRow("Personal task")
+    }
+    @Test fun dismissingTheMenuWithoutPickingDoesNotFilterOrChangeStorage() {
+        launchWith(task("School task", hour = 8), task("Work task", "Work", hour = 10))
+        val before = storedTasks()
+        categoryButton().performClick()
+        categoryOption("Other").assertIsDisplayed()
+        pressBack()
+        assertCategoryLabel("Category")
+        absent("Clear filters")
+        showRow("School task"); showRow("Work task")
+        assertEquals(before, storedTasks())
     }
     @Test fun selectingAndTogglingOffOneCategoryFiltersAndRestoresTheList() {
         launchWith(task("School notes", hour = 9), task("Work meeting", "Work", hour = 10))
         choose("Work")
-        chip("Work").assertIsSelected()
+        assertCategoryLabel("Work")
         showRow("Work meeting")
         absent("School notes")
         choose("Work")
-        chip("Work").assertIsNotSelected()
+        assertCategoryLabel("Category")
         absent("Clear filters")
         showRow("School notes"); showRow("Work meeting")
     }
@@ -105,10 +150,10 @@ class CategoryFilterAcceptanceTest {
         launchWith(task("Personal call", "Personal", hour = 8),
             task("School notes", hour = 9), task("Work meeting", "Work", hour = 10))
         choose("School"); choose("Work")
-        chip("School").assertIsSelected(); chip("Work").assertIsSelected()
+        assertCategoryLabel("2 categories")
         showRow("School notes"); showRow("Work meeting"); absent("Personal call")
         choose("School")
-        chip("Work").assertIsSelected()
+        assertCategoryLabel("Work")
         showRow("Work meeting"); absent("School notes"); absent("Personal call")
     }
     @Test fun categoryOnlyFilteringKeepsFinishedAndUnfinishedTasks() {
@@ -153,7 +198,7 @@ class CategoryFilterAcceptanceTest {
         choose("School"); search("report")
         showRow("School report"); absent("Work report"); absent("School notes")
         compose.onNode(button("Clear")).performClick()
-        chip("School").assertIsSelected()
+        assertCategoryLabel("School")
         showRow("School report"); showRow("School notes"); absent("Work report")
     }
     @Test fun emptyCategoryExplainsTheStateAndKeepsGlobalNextUp() {
@@ -178,7 +223,7 @@ class CategoryFilterAcceptanceTest {
         compose.onNodeWithText("No tasks yet").assertIsDisplayed()
         compose.onNodeWithText("No unfinished tasks. You're all caught up!").assertIsDisplayed()
         clearFilters()
-        categories.forEach { chip(it).performScrollTo().assertIsNotSelected() }
+        assertCategoryLabel("Category")
         absent("Clear filters")
         assertEquals(emptyList<Task>(), storedTasks())
     }
@@ -189,7 +234,7 @@ class CategoryFilterAcceptanceTest {
         showRow("School report")
         clearFilters()
         chip("Today").assertIsNotSelected(); chip("Tomorrow").assertIsNotSelected()
-        categories.forEach { chip(it).performScrollTo().assertIsNotSelected() }
+        assertCategoryLabel("Category")
         // All three rows are checked: a stale query would still hide two of them.
         showRow("Personal unrelated"); showRow("School report"); showRow("Work tomorrow")
         absent("Clear filters")
@@ -201,7 +246,7 @@ class CategoryFilterAcceptanceTest {
         choose("School"); day("Today"); search("report")
         scenario!!.recreate()
         waitForText("School report")
-        chip("School").assertIsSelected(); chip("Today").assertIsSelected()
+        assertCategoryLabel("School"); chip("Today").assertIsSelected()
         compose.onNode(searchField).assertTextContains("report")
         showRow("School report"); absent("Work report"); absent("School report tomorrow")
         assertEquals(before, storedTasks())
@@ -241,7 +286,7 @@ class CategoryFilterAcceptanceTest {
         compose.onNodeWithText("No tasks in the selected categories").assertIsDisplayed()
         addTask("School homework", "School")
         showRow("School homework"); absent("Work meeting")
-        chip("School").assertIsSelected()
+        assertCategoryLabel("School")
         assertEquals(setOf("Work meeting", "School homework"), storedTasks().map { it.description }.toSet())
     }
     @Test fun editingACategoryMovesTheTaskOutOfTheActiveFilter() {
