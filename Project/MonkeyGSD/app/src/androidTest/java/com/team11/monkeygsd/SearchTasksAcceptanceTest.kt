@@ -1,13 +1,13 @@
 package com.team11.monkeygsd
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -114,7 +114,8 @@ class SearchTasksAcceptanceTest {
     }
 
     private fun showRow(description: String) {
-        compose.onNode(hasScrollAction() and !hasAnyAncestor(isDialog()))
+        // The category chips scroll horizontally too; target the task list specifically.
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
             .performScrollToNode(hasText(description, substring = false))
         compose.onNodeWithText(description).assertIsDisplayed()
     }
