@@ -1,6 +1,5 @@
 package com.team11.monkeygsd
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -105,9 +104,13 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         .padding(start = 16.dp, top = 8.dp, end = 16.dp)
                         .testTag(SEARCH_FIELD_TAG)
                 )
-                Row(
+                // The category dropdown shares the Today/Tomorrow line, so adding it
+                // doesn't make the header taller or push the task list down.
+                // FlowRow only wraps if the line is too narrow (e.g. very large text).
+                FlowRow(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.Center
                 ) {
                     FilterChip(
                         shape = RoundedCornerShape(50),
@@ -121,27 +124,14 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         onClick = { showTomorrow = !showTomorrow },
                         label = { Text("Tomorrow") }
                     )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                        .testTag(CATEGORY_FILTERS_TAG),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TASK_CATEGORIES.forEach { category ->
-                        FilterChip(
-                            shape = RoundedCornerShape(50),
-                            selected = category in selectedCategories,
-                            onClick = {
-                                selectedCategories =
-                                    if (category in selectedCategories) selectedCategories - category
-                                    else selectedCategories + category
-                            },
-                            label = { Text(category) }
-                        )
-                    }
+                    CategoryFilterDropdown(
+                        selected = selectedCategories,
+                        onToggle = { category ->
+                            selectedCategories =
+                                if (category in selectedCategories) selectedCategories - category
+                                else selectedCategories + category
+                        }
+                    )
                 }
                 // Only offered while something is filtering the list.
                 if (hasActiveFilters(showToday, showTomorrow, searchQuery, selectedCategories)) {

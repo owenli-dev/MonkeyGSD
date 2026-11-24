@@ -68,6 +68,23 @@ class CategoryFilterTest {
         assertEquals(all, filterTasksByCategory(all, TASK_CATEGORIES))
     }
 
+    // ---- categoryFilterLabel (dropdown button text) ----
+
+    @Test
+    fun noSelectionLabelSaysCategory() {
+        assertEquals("Category", categoryFilterLabel(emptyList()))
+    }
+
+    @Test
+    fun oneSelectionLabelShowsItsName() {
+        assertEquals("Health", categoryFilterLabel(listOf("Health")))
+    }
+
+    @Test
+    fun severalSelectionsLabelShowsHowMany() {
+        assertEquals("2 categories", categoryFilterLabel(listOf("Health", "School")))
+    }
+
     // ---- hasActiveFilters (decides whether "Clear filters" is shown) ----
 
     @Test
