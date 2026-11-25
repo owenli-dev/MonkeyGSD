@@ -38,9 +38,14 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
     var showToday by rememberSaveable { mutableStateOf(false) }
     var showTomorrow by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    // Selected category chips (empty = no category filter). A List so it can be saved.
+    var selectedCategories by rememberSaveable { mutableStateOf(listOf<String>()) }
     val calendar = rememberCalendarDay()
     val visibleTasks = searchTasks(
-        filterTasksByDay(tasks, showToday, showTomorrow, calendar.today, calendar.zone),
+        filterTasksByCategory(
+            filterTasksByDay(tasks, showToday, showTomorrow, calendar.today, calendar.zone),
+            selectedCategories
+        ),
         searchQuery
     )
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -99,9 +104,13 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         .padding(start = 16.dp, top = 8.dp, end = 16.dp)
                         .testTag(SEARCH_FIELD_TAG)
                 )
-                Row(
+                // The category dropdown shares the Today/Tomorrow line, so adding it
+                // doesn't make the header taller or push the task list down.
+                // FlowRow only wraps if the line is too narrow (e.g. very large text).
+                FlowRow(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.Center
                 ) {
                     FilterChip(
                         shape = RoundedCornerShape(50),
@@ -115,6 +124,28 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                         onClick = { showTomorrow = !showTomorrow },
                         label = { Text("Tomorrow") }
                     )
+                    CategoryFilterDropdown(
+                        selected = selectedCategories,
+                        onToggle = { category ->
+                            selectedCategories =
+                                if (category in selectedCategories) selectedCategories - category
+                                else selectedCategories + category
+                        }
+                    )
+                }
+                // Only offered while something is filtering the list.
+                if (hasActiveFilters(showToday, showTomorrow, searchQuery, selectedCategories)) {
+                    TextButton(
+                        onClick = {
+                            showToday = false
+                            showTomorrow = false
+                            searchQuery = ""
+                            selectedCategories = emptyList()
+                        },
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    ) {
+                        Text("Clear filters")
+                    }
                 }
             }
             if (visibleTasks.isEmpty()) {
@@ -129,6 +160,10 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
                     Text(when {
                         searchQuery.isNotBlank() && tasks.isNotEmpty() ->
                             "No tasks match \"${searchQuery.trim()}\""
+                        selectedCategories.isNotEmpty() && tasks.isNotEmpty() &&
+                            (showToday || showTomorrow) -> "No unfinished tasks match the selected filters"
+                        selectedCategories.isNotEmpty() && tasks.isNotEmpty() ->
+                            "No tasks in the selected categories"
                         showToday && showTomorrow -> "No unfinished tasks due today or tomorrow"
                         showToday -> "No unfinished tasks due today"
                         showTomorrow -> "No unfinished tasks due tomorrow"
@@ -219,6 +254,7 @@ private fun NextTaskCard(next: Task?, modifier: Modifier = Modifier) {
 
 const val NEXT_TASK_CARD_TAG = "nextTaskCard"
 const val SEARCH_FIELD_TAG = "taskSearchField"
+const val CATEGORY_FILTERS_TAG = "categoryFilters"
 
 @Composable
 fun DeleteTaskDialog(task: Task, onConfirm: () -> Unit, onDismiss: () -> Unit) {

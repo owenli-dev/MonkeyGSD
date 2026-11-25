@@ -3,7 +3,8 @@ package com.team11.monkeygsd
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -87,7 +88,8 @@ class TaskDayFiltersScreenTest {
 
         compose.onNodeWithText("Today").performClick()
         compose.onNodeWithText("Tomorrow").performClick()
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Completed"))
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
+            .performScrollToNode(hasText("Completed"))
         compose.onNodeWithText("Completed").assertIsDisplayed()
         assertEquals(before, runBlocking { db.taskDao().getAll().first() })
     }
