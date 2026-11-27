@@ -57,8 +57,19 @@ fun AllTasksScreen(vm: TaskViewModel = viewModel()) {
         topBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    Text("MONKEYGSD", style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
+                    // The dashboard shares the app-name line, so it adds no height and never
+                    // pushes the task list down. It counts all saved tasks (not visibleTasks),
+                    // like the Next up card, so the filters never change it. FlowRow only
+                    // wraps it onto its own line if the text is too large to fit.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("MONKEYGSD", style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
+                        TaskDashboard(counts = taskCounts(tasks))
+                    }
                     Text("All tasks", style = MaterialTheme.typography.headlineLarge)
                 }
             }
