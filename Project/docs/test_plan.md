@@ -82,18 +82,17 @@ A release passes when all of these hold:
    - 0 with `severity::medium`;
    - at most 3 with `severity::low`, each linked in `test_report.md`.
    Any defect that loses or corrupts saved tasks is `high`.
-4. **The manual checks above pass**: 50-operation script, 150% font size, 100-task display time, fresh-clone setup, and the denied-permission path.
-A failing test blocks the merge. The tester pushes the failing test and says so in the MR, and the implementer fixes the code on the same branch. Nobody edits another member's test to make it pass without agreeing it in the MR.
+4. **The manual checks above pass**: 50-operation script, 100-task display time, fresh-clone setup, and the denied-permission path. A failing test blocks the merge. The tester pushes the failing test and says so in the MR, and the implementer fixes the code on the same branch. Nobody edits another member's test to make it pass without agreeing it in the MR.
 
 ## Entry and exit criteria
 
-**Entry, per merge request:** the branch builds, the implementer's unit tests are pushed, and the issue has acceptance criteria. The tester then writes independent tests from those criteria.
+**Entry, per merge request:** The branch builds, the implementer's unit tests are pushed, and the issue has acceptance criteria. The tester then writes independent tests from those criteria.
 
-**Exit, per merge request** (the definition of done in the charter): all relevant tests pass, and a teammate who neither implemented nor tested the work has reviewed and approved the final version.
+**Exit, per merge request** (the definition of done in the charter): All relevant tests pass, and a teammate who neither implemented nor tested the work has reviewed and approved the final version.
 
-**Entry, release testing:** every MR planned for `v1.0` is merged to `main`, and the emulator is freshly booted.
+**Entry, release testing:** Every MR planned for `v1.0` is merged to `main`, and the emulator is freshly booted.
 
-**Exit, release testing:** the pass criteria above are met, `test_report.md` records the results, and `main` is tagged `v1.0`.
+**Exit, release testing:** The pass criteria above are met, `test_report.md` records the results, and `main` is tagged `v1.0`.
 
 ## Environment
 
