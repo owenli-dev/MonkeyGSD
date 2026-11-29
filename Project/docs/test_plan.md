@@ -1,30 +1,31 @@
 # Test Plan — Team 11
- 
-**Authors:** Calo, Owen, Qixuan, Mehmet, Prisha
-**Date:** 2026-11-28
- 
+
+**Authors:** Calo, Owen, Qixuan, Mehmet, Prisha.
+
+**Date:** 2026-11-28.
+
 ## Introduction
- 
+
 This plan says how MonkeyGSD, our Android to-do app, is tested, and what the tests do not cover. It applies to `main` up to the `v1.0` tag.
- 
+
 The app stores tasks on the device (Room/SQLite). It lets users add, edit, delete, search and filter tasks, shows the next unfinished task, and sends a reminder notification before a task is due. The requirements are in `docs/charter.md`.
- 
+
 The suite has **332 automated tests in 31 classes**: 117 unit, 80 integration, 135 system. (Counts are `@Test` lines from `git grep -c "@Test"` on 2026-11-28.) Steps to run them are in `docs/how-to-run-tests.md`.
- 
+
 ## Scope: what is covered
- 
+
 ### Levels
- 
+
 | Level | What it tests | Where | Tests |
 |---|---|---|---|
 | Unit | Pure Kotlin logic in isolation, no Android, no database | `app/src/test` (JUnit 4, runs on the JVM) | 117 |
 | Integration | One component against its real dependency: DAO on real SQLite, reminder scheduler on real WorkManager, worker on the real notification service, or one form or screen in Compose | `app/src/androidTest` (emulator) | 80 |
 | System | The whole app: tasks seeded into Room, the real `MainActivity`, ViewModel and database, driven through the UI; saved data is checked through a separate database connection | `app/src/androidTest`, classes named `*AcceptanceTest` (emulator) | 135 |
- 
+
 The implementer writes the unit tests. The tester writes independent integration and system tests from the issue's acceptance criteria, not from the code (course working rules).
- 
+
 ### Requirements traced to tests
- 
+
 | Requirement | Unit | Integration | System |
 |---|---|---|---|
 | FR1, quality 5: tasks persist; 100 tasks survive reopening | | `TaskDaoTest`, `Migration1To2Test` | `AllTasksAcceptanceTest` |
@@ -39,15 +40,15 @@ The implementer writes the unit tests. The tester writes independent integration
 | Reminders: 1 h default, custom lead time, one reminder per task | `ReminderTimeTest`, `ReminderDeltaParseTest` | `ReminderSchedulingTest`, `ReminderNotificationTest`, `ReminderDeltaFormTest` | `CustomReminderAcceptanceTest` |
 | UI redesign (hierarchy, consistency) | | | `UiRedesignAcceptanceTest` |
 | Mini-dashboard of completed and outstanding tasks (#38) | [confirm which class covers it before merging this plan] | | |
- 
+
 `ExampleInstrumentedTest` is the Android Studio template test and checks no requirement. `GrantNotificationPermissionRule` and `CategoryPickerTestHelper` are test helpers.
- 
+
 ### Tested in isolation versus only end to end
- 
+
 - **In isolation:** next-task selection, day filter, search, category filter, date parsing, reminder time and reminder-lead parsing. Each is a pure function.
 - **Only end to end:** screen layout, dialogs, the empty-state messages, and "filters never change saved tasks". These need the running screen.
 ## Scope: what is NOT covered, and why
- 
+
 | Not covered | Why |
 |---|---|
 | **FR10: error message and retry when saving or loading fails** | No merged MR implements it, so there is nothing to test. It is a known gap against the charter, listed in `test_report.md`. |
@@ -65,13 +66,13 @@ The implementer writes the unit tests. The tester writes independent integration
 | **Future database migrations** | Only the one migration that exists (1 to 2) is tested. |
 | **Library code (Room, WorkManager, Compose)** | We test our use of the libraries, not the libraries. |
 | **Automatic runs on every push** | There is no CI pipeline (GitLab shows Pipelines 0). Tests run by hand before each merge and before the tag. A regression can go unnoticed until someone runs the suite. |
- 
+
 Out of scope by the charter, and so not tested: accounts, sharing, recurring tasks, subtasks and background sync.
- 
+
 ## Pass and fail criteria
- 
+
 A release passes when all of these hold:
- 
+
 1. **All 332 automated tests pass**, in two full runs in a row (two runs catch flaky tests).
 2. **Coverage targets are met**, measured with Android Studio's *Run with Coverage* (unit and instrumented tests together):
    - at least **90% line coverage** on the pure-logic files (next task, search, category filter, day filter, date and reminder parsing, reminder time);
@@ -84,24 +85,24 @@ A release passes when all of these hold:
    Any defect that loses or corrupts saved tasks is `high`.
 4. **The manual checks above pass**: 50-operation script, 150% font size, 100-task display time, fresh-clone setup, and the denied-permission path.
 A failing test blocks the merge. The tester pushes the failing test and says so in the MR, and the implementer fixes the code on the same branch. Nobody edits another member's test to make it pass without agreeing it in the MR.
- 
+
 ## Entry and exit criteria
- 
+
 **Entry, per merge request:** the branch builds, the implementer's unit tests are pushed, and the issue has acceptance criteria. The tester then writes independent tests from those criteria.
- 
+
 **Exit, per merge request** (the definition of done in the charter): all relevant tests pass, and a teammate who neither implemented nor tested the work has reviewed and approved the final version.
- 
+
 **Entry, release testing:** every MR planned for `v1.0` is merged to `main`, and the emulator is freshly booted.
- 
+
 **Exit, release testing:** the pass criteria above are met, `test_report.md` records the results, and `main` is tagged `v1.0`.
- 
+
 ## Environment
- 
+
 - **Emulator:** Medium Phone, API 37.0, in Android Studio 2026.2.2. Kotlin 2.2.10.
 - **Frameworks:** JUnit 4 (unit); AndroidX Test, Compose UI Test and WorkManager testing (instrumented).
 - **Use a disposable emulator.** System tests wipe the app's task database.
 **How tests leave the world as they found it:**
- 
+
 | Test type | Handling |
 |---|---|
 | Unit | No database, nothing to clean up. |
@@ -109,9 +110,9 @@ A failing test blocks the merge. The tester pushes the failing test and says so 
 | Persistence tests | A named database file is created, closed, reopened and then deleted. |
 | System tests | `clearAllTables()` before and after each test; the activity is closed after each test. |
 | Reminder tests | WorkManager work and posted notifications are cancelled before and after each test. The notification permission is granted by `GrantNotificationPermissionRule`. |
- 
+
 **Process rules:**
- 
+
 - Do not run the day-based tests (Today, Tomorrow, search, category filter) near local midnight. They use the device's date.
 - Do not run tests on an emulator that holds data you want to keep.
 - Run the full suite from a clean checkout of `main` before tagging.
