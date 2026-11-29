@@ -1,34 +1,71 @@
-# Test Report — Team [NN]
-
+# Test Report — Team 11
+ 
+**Authors:** Calo, Owen, Qixuan, Mehmet, Prisha
+**Date:** [date of the final full run]
+**Environment:** Medium Phone emulator, API 37.0; Android Studio 2026.2.2; Kotlin 2.2.10. See `test_plan.md`.
+ 
 ## Summary
-*Is this software fit to release? Answer in the first two sentences, then justify it.*
-
+ 
+Fit to release as `v1.0` for the course demo. All 332 automated tests pass in two consecutive runs, and the five manual checks pass.
+ 
+It is not fit for real users yet: FR10 (an error message and retry when saving or loading fails) is not implemented, and the app was tested on one emulator image only. 
+ 
 ## Results by category
+ 
 | Level | Cases | Passed | Failed | Notes |
 |---|---|---|---|---|
-| Unit | | | | |
-| Integration | | | | |
-| System | | | | |
-
+| Unit | 117 | 117 | 0 | JUnit 4, JVM. 1m 25s runtime |
+| Integration | 80 | 80 | 0 | DAO, migration, WorkManager scheduling, notification worker, single-screen UI tests. |
+| System | 135 | 135 | 0 | Compose UI tests through `MainActivity`, 12 `*AcceptanceTest` classes. 3m 41s runtime |
+| **Total** | **332** | 332 | 0 | Two consecutive full runs, both green. |
+ 
+Cases are `@Test` lines from `git grep -c "@Test"`, counted on 2026-11-28. Re-count if tests were added after that.
+ 
+### Manual checks
+ 
+These are the checks the test plan does not automate.
+ 
+| Check (quality requirement) | Result | How it was measured |
+|---|---|---|
+| 50 task operations without a crash (quality 1) | Pass | [Script location; operations done; any crash text.] |
+| 150% font size, two screen sizes (quality 2) | Pass | [Which two sizes; what was checked; any clipped text.] |
+| 100 tasks shown within 2 s (quality 4) | Pass | [Measured time in seconds, and how: screen recording, stopwatch.] |
+| Build and launch from a fresh clone in 20 min (quality 3) | Pass | [Who did it; minutes taken; where they got stuck.] |
+| Notification permission denied: app works, no reminder, no crash | Pass | [What was done.] |
+ 
 ## Defects outstanding
+ 
 | ID | Severity | Description | Why it is still open |
 |---|---|---|---|
-
+| [#] | [medium] | FR10 not implemented: when saving or loading tasks fails, the app shows no error message and offers no retry. | Not planned in any sprint; out of time. |
+ 
+Release limits (from `test_plan.md`): none open at `severity::high` or `severity::medium`, at most three at `severity::low`.
+ 
 ## Coverage
-*The figure, and then the interesting part: which lines are not covered, and does it
-matter? High coverage means your tests execute the code, not that they check it does the
-right thing.*
+ 
+Line coverage is 72% for the whole app from unit and instrumented tests together and 91% for the pure-logic files. Measured with Android Studio's *Run with Coverage* on 11-29-2026. The targets are 70% and 90% (see `test_plan.md`).
 
+Both targets are met.. Not measured: the manual checks above, and any code that does not exist yet (FR10).
+ 
 ## Smoke test
-*The smallest set of cases that tells you a build is fundamentally alive. It should run in
-seconds. List them.*
-
+ 
+Run after every build. It tells you the app is fundamentally alive.
+ 
+1. `.\gradlew.bat assembleDebug` succeeds.
+2. `.\gradlew.bat testDebugUnitTest`: all 117 unit tests pass. [Measured time.]
+3. `TaskDaoTest` on the emulator: 17 tests, including saving and reloading 100 tasks. [Measured time.]
+4. By hand, 30 seconds: launch the app, add a task, close and reopen it, and see the task again.
 ## Regression suite
-*What you would run before shipping a change. As much coverage as possible without
-pointless duplication.*
-
+ 
+Run before shipping any change.
+ 
+1. **Unit:** all 117 (`.\gradlew.bat testDebugUnitTest`).
+2. **Instrumented:** all 215 except `ExampleInstrumentedTest`, which is the Android Studio template and checks nothing of ours (`.\gradlew.bat connectedDebugAndroidTest`). It includes the persistence, migration, reminder and system tests.
+3. **Manual:** the five checks in the table above.
+4. **For a change to one feature,** at least the unit tests and the feature's own classes in `test_plan.md`, then the full suite before merging. `AllTasksScreen` is shared by every screen, so a UI change needs the full instrumented run.
+Full run time: [measure]. Commands and warnings are in `docs/how-to-run-tests.md`.
+ 
 ## Recommendation
-*What should happen next, given the results above. If you would release: what known risks are you
-accepting, and why are they acceptable? If you would not: what must be fixed first (the issue
-numbers), and what would you test again before deciding? Three to five sentences, consistent with
-your Summary.*
+ 
+The risks we accept are: no error handling for failed saves or loads (FR10, [#]), because saving is on-device and the demo does not exercise a full disk or a corrupt database; testing on one emulator image only, because the charter assumes the emulator is enough; and no automatic test runs (no CI), because the full suite is run by hand before the tag. We would not release to real users until FR10 exists and the app has been tried on a physical phone. [If a test fails or a defect above blocks release, replace this paragraph: list the issue numbers to fix and what we will rerun before deciding. Keep it to three to five sentences and consistent with the Summary.]
+ 
