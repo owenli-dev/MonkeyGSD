@@ -8,9 +8,9 @@
 
 This plan says how MonkeyGSD, our Android to-do app, is tested, and what the tests do not cover. It applies to `main` up to the `v1.0` tag.
 
-The app stores tasks on the device (Room/SQLite). It lets users add, edit, delete, search and filter tasks, shows the next unfinished task, and sends a reminder notification before a task is due. The requirements are in `docs/charter.md`.
+The app stores tasks on the device (Room/SQLite). It lets users add, edit, delete, search and filter tasks, shows the next unfinished task, and sends a reminder notification before a task is due. The requirements are in `docs/requirements.md`.
 
-The suite has **332 automated tests in 31 classes**: 117 unit, 80 integration, 135 system. (Counts are `@Test` lines from `git grep -c "@Test"` on 2026-11-28.) Steps to run them are in `docs/how-to-run-tests.md`.
+The suite has **332 automated tests in 31 classes**: 117 unit, 80 integration, 135 system. (Counts are based on the number of `@Test` lines from `git grep -c "@Test"` on 2026-11-28.) Steps to run these tests are in `docs/how-to-run-tests.md`.
 
 ## Scope: what is covered
 
