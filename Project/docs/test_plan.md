@@ -63,7 +63,6 @@ The implementer writes the unit tests, and sometimes some integration tests, if 
 | **Other devices** | Only one emulator image and API level. No physical phone, other Android versions (including the minimum supported one), tablets or foldables. The charter assumes the emulator is enough. |
 | **Look of the launcher icon, colours and spacing** | Judged by eye in review. There are no screenshot tests. |
 | **Screen readers (TalkBack) and other accessibility checks** | No time left in the project. Listed as a risk. |
-| **Future database migrations** | Only the one migration that exists (1 to 2) is tested. |
 | **Library code (Room, WorkManager, Compose)** | We test our use of the libraries, not the libraries. |
 | **Automatic runs on every push** | There is no CI pipeline (GitLab shows Pipelines 0). Tests run by hand before each merge and before the tag. A regression can go unnoticed until someone runs the suite. |
 
