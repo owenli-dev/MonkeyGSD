@@ -55,7 +55,6 @@ The implementer writes the unit tests, and sometimes some integration tests, if 
 | **FR10: error message and retry when saving or loading fails** | No merged MR implements it, so there is nothing to test. It is a known gap against the charter, listed in `test_report.md`. |
 | **FR3: duplicate-description notice** | Withdrawn by the team. Duplicates are allowed, and the tests check that two tasks with the same description are handled by id (delete and filter tests). |
 | **Quality 1: 50 operations without a crash** | Checked by hand with a written script, not automated. A Compose test that long is slow and flaky on an emulator. The result goes in `test_report.md`. |
-| **Quality 2: 150% font size on two screen sizes** | Checked by hand on the emulator, because the tests do not change system font or screen size. |
 | **Quality 4: 100 tasks displayed within 2 s** | Timed by hand (screen recording). Timing assertions on a shared emulator would fail for reasons unrelated to our code. Data volume (100 tasks) is automated in `TaskDaoTest`. |
 | **Quality 3: set up in 20 minutes from a fresh clone** | A person has to do this. A teammate who did not prepare the release follows the README, with a timer. |
 | **Real reminder delivery after the full delay** | The tests check the scheduled time and run the worker directly. Waiting an hour, and Android's battery management (Doze), are not reproducible on an emulator. |
