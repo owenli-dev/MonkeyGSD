@@ -22,7 +22,7 @@ The suite has **332 automated tests in 31 classes**: 117 unit, 80 integration, 1
 | Integration | One component against its real dependency: DAO on real SQLite, reminder scheduler on real WorkManager, worker on the real notification service, or one form or screen in Compose | `app/src/androidTest` (emulator) | 80 |
 | System | The whole app: tasks seeded into Room, the real `MainActivity`, ViewModel and database, driven through the UI; saved data is checked through a separate database connection | `app/src/androidTest`, classes named `*AcceptanceTest` (emulator) | 135 |
 
-The implementer writes the unit tests. The tester writes independent integration and system tests from the issue's acceptance criteria, not from the code (course working rules).
+The implementer writes the unit tests, and sometimes some integration tests, if necessary to establish their program's fundamental correctness (because sometimes their code is inherently tied to the larger system, such as scheduling reminder workers). The tester then writes independent integration and system tests from the issue's acceptance criteria, not from the code.
 
 ### Requirements traced to tests
 
@@ -45,8 +45,9 @@ The implementer writes the unit tests. The tester writes independent integration
 
 ### Tested in isolation versus only end to end
 
-- **In isolation:** next-task selection, day filter, search, category filter, date parsing, reminder time and reminder-lead parsing. Each is a pure function.
-- **Only end to end:** screen layout, dialogs, the empty-state messages, and "filters never change saved tasks". These need the running screen.
+- **In isolation:** Next-task selection, day filter, search, category filter, date parsing, reminder time and reminder-lead parsing. Each is a pure function.
+- **Only end to end:** Screen layout, dialogs, the empty-state messages, and "filters never change saved tasks". These need the running screen.
+
 ## Scope: what is NOT covered, and why
 
 | Not covered | Why |
@@ -67,7 +68,7 @@ The implementer writes the unit tests. The tester writes independent integration
 | **Library code (Room, WorkManager, Compose)** | We test our use of the libraries, not the libraries. |
 | **Automatic runs on every push** | There is no CI pipeline (GitLab shows Pipelines 0). Tests run by hand before each merge and before the tag. A regression can go unnoticed until someone runs the suite. |
 
-Out of scope by the charter, and so not tested: accounts, sharing, recurring tasks, subtasks and background sync.
+Out of scope by the requirements, and so not tested: accounts, sharing, recurring tasks, subtasks and background sync.
 
 ## Pass and fail criteria
 
