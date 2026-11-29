@@ -41,7 +41,7 @@ The implementer writes the unit tests. The tester writes independent integration
 | UI redesign (hierarchy, consistency) | | | `UiRedesignAcceptanceTest` |
 | Mini-dashboard of completed and outstanding tasks (#38) | [confirm which class covers it before merging this plan] | | |
 
-`ExampleInstrumentedTest` is the Android Studio template test and checks no requirement. `GrantNotificationPermissionRule` and `CategoryPickerTestHelper` are test helpers.
+`GrantNotificationPermissionRule` and `CategoryPickerTestHelper` are test helpers.
 
 ### Tested in isolation versus only end to end
 
