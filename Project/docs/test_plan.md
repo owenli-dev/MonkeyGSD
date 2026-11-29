@@ -99,7 +99,8 @@ A release passes when all of these hold:
 - **Emulator:** Medium Phone, API 37.0, in Android Studio 2026.2.2. Kotlin 2.2.10.
 - **Frameworks:** JUnit 4 (unit); AndroidX Test, Compose UI Test and WorkManager testing (instrumented).
 - **Use a disposable emulator.** System tests wipe the app's task database.
-**How tests leave the world as they found it:**
+
+### How tests leave the world as they found it
 
 | Test type | Handling |
 |---|---|
@@ -109,7 +110,7 @@ A release passes when all of these hold:
 | System tests | `clearAllTables()` before and after each test; the activity is closed after each test. |
 | Reminder tests | WorkManager work and posted notifications are cancelled before and after each test. The notification permission is granted by `GrantNotificationPermissionRule`. |
 
-**Process rules:**
+### Process rules
 
 - Do not run the day-based tests (Today, Tomorrow, search, category filter) near local midnight. They use the device's date.
 - Do not run tests on an emulator that holds data you want to keep.
