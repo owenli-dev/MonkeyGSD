@@ -6,18 +6,18 @@ In this document, "target emulator" refers to a Medium Phone, Android API 37.
 
 ## User stories
 
-| As a student, I want to… | So that I can… | GitLab |
-|---|---|---|
-| Add a task with a description, category, start time, deadline and reminder lead time | Record an assignment and decide when I need a prompt. | #14, #27, #31, #32 |
-| Reopen the app and see my finished and unfinished tasks in due-date order | Pick up where I left off and check what I have already done. | #13 |
-| See how many tasks are completed and how many are outstanding | Check my overall progress even when I am viewing a single day or category. | #38 |
-| Edit a task, mark it finished or reopen it | Keep my list accurate when a deadline changes or an assignment needs more work. | #15 |
-| Confirm which task I am deleting | Remove a cancelled assignment without accidentally deleting another one. | #16 |
-| See which unfinished task is due first | Decide what to work on next, including anything already overdue. | #17 |
-| Select Today, Tomorrow or both | Plan the next two days around unfinished work. | #18 |
-| Search descriptions and filter by one or more categories | Find a particular assignment even when my list is long. | #26, #33 |
-| Receive a reminder before an unfinished task is due | Leave enough time to act on the deadline. | #25, #31 |
-| I want MonkeyGSD to have a recognizable logo and app icon | Easily identify it on my phone | #24
+| As a student, I want to… | So that I can… | Acceptance criteria | GitLab |
+|---|---|---|---|
+| Add a task with a description, category, start time, deadline and reminder lead time | Record an assignment and decide when I need a prompt. | A task with all five fields saved appears in the task view immediately. Submitting a blank description keeps the form open and shows a field error. The saved task stores exactly the category, start, deadline and lead time the student entered. | #14, #27, #31, #32 |
+| Reopen the app and see my finished and unfinished tasks in due-date order | Pick up where I left off and check what I have already done. | After closing and reopening the app, every task from the previous session is present. Tasks are listed in ascending due-time order. Finished tasks appear alongside unfinished ones. | #13 |
+| See how many tasks are completed and how many are outstanding | Check my overall progress even when I am viewing a single day or category. | The header shows separate completed and outstanding counts. Adding a task increments outstanding by 1. Marking a task finished moves it from outstanding to completed immediately. The totals always reflect all saved tasks regardless of the active filter. | #38 |
+| Edit a task, mark it finished or reopen it | Keep my list accurate when a deadline changes or an assignment needs more work. | Saving an edit updates only the selected task; all other tasks are unchanged. Marking a task finished changes its status immediately. Clearing the finished checkbox reopens it. Cancelling discards all edits. | #15 |
+| Confirm which task I am deleting | Remove a cancelled assignment without accidentally deleting another one. | Selecting Delete shows the task's description in a confirmation dialog. Confirming removes exactly that task; cancelling leaves it intact. Tasks that share the same description are unaffected. | #16 |
+| See which unfinished task is due first | Decide what to work on next, including anything already overdue. | Next up shows the unfinished task with the earliest due time, including overdue tasks. If all tasks are finished or the list is empty, Next up shows a "caught up" message. Next up updates immediately after any add, edit, complete or delete. | #17 |
+| Select Today, Tomorrow or both | Plan the next two days around unfinished work. | Selecting Today shows only unfinished tasks due on the current calendar date. Selecting Tomorrow shows only unfinished tasks due on the next calendar date. Selecting both shows unfinished tasks due on either day. Finished tasks are excluded from both filters. | #18 |
+| Search descriptions and filter by one or more categories | Find a particular assignment even when my list is long. | Searching "lab" matches "Lab report" and "Biology lab" (case-insensitive). Selecting two categories shows tasks in either category. Combining search, category and day filters shows only tasks that satisfy all active filters. No matches shows an explanation rather than a blank screen. | #26, #33 |
+| Receive a reminder before an unfinished task is due | Leave enough time to act on the deadline. | A notification fires at due time minus lead time for each eligible unfinished task. Completing or deleting a task before its reminder time cancels the notification. If the calculated reminder time has already passed when the task is saved, no notification is scheduled. | #25, #31 |
+| I want MonkeyGSD to have a recognizable logo and app icon | Easily identify it on my phone | The launcher displays the MonkeyGSD icon (not a default Android placeholder). The same icon appears on the splash or toolbar inside the app. | #24 |
 
 ## Domain model
 
