@@ -1,6 +1,8 @@
-# Requirements — Team 11 · MonkeyGSD
+# MonkeyGSD Requirements — Team 11
 
 MonkeyGSD is a single-user Android app for students managing coursework and other deadlines. Students keep their tasks on one device and can use the task list offline.
+
+In this document, "target emulator" refers to a Medium Phone, Android API 37.
 
 ## User stories
 
@@ -15,6 +17,7 @@ MonkeyGSD is a single-user Android app for students managing coursework and othe
 | Select Today, Tomorrow or both | Plan the next two days around unfinished work. | #18 |
 | Search descriptions and filter by one or more categories | Find a particular assignment even when my list is long. | #26, #33 |
 | Receive a reminder before an unfinished task is due | Leave enough time to act on the deadline. | #25, #31 |
+| I want MonkeyGSD to have a recognizable logo and app icon | Easily identify it on my phone | #24
 
 ## Domain model
 
@@ -77,9 +80,9 @@ The student is the primary actor in each case. Android also handles notification
 ### UC6 — Recover from a storage failure (charter FR10)
 
 - **Goal and precondition.** A student is opening the list or saving a change when local storage fails.
-- **Main flow.** The app must identify the failed operation and let the student retry without restarting. Once storage is available, a successful retry must load the saved list or apply the intended change once.
-- **Alternatives and exceptions.** If storage is still unavailable, the error must remain actionable. Retrying an add must avoid duplicate records, and a failed save must preserve unrelated tasks.
-- **Postcondition.** After a successful retry, the list must reflect the saved records and any requested change exactly once.
+- **Main flow.** The app identifies the failed operation and lets the student retry without restarting. Once storage is available, a successful retry loads the saved list or applies the intended change once.
+- **Alternatives and exceptions.** If storage is still unavailable, the error remains actionable. Retrying an add avoids duplicate records, and a failed save preserves unrelated tasks.
+- **Postcondition.** After a successful retry, the list reflects the saved records and any requested change exactly once.
 
 ## Quality requirements
 
