@@ -41,12 +41,6 @@ are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
    (Shift+F10). The app installs and opens.
 7. When the app asks to send notifications, choose **Allow**, so reminders work.
 
-**Command-line alternative** (from `Project/MonkeyGSD`, with an emulator running):
-```bash
-./gradlew installDebug
-```
-On Windows use `gradlew.bat installDebug`.
-
 ## 3. How do I use it?
 
 <p align="center">
