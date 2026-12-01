@@ -114,7 +114,5 @@ Team 11 — **Calo Zheng, Owen Li, Qixuan Ding, Mehmet Ozden Guler, Prisha Lala*
 for SE 101 *Introduction to Methods of Software Engineering*, University of
 Waterloo, Fall 2026.
 
-**Licence:** this is a course project and is not published, so no open-source
+**Licence:** This is a course project and is not published, so no open-source
 licence is granted. All rights reserved by the authors.
-
-No passwords or credentials are stored in this repository.
