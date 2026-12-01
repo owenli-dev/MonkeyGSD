@@ -8,11 +8,13 @@ MonkeyGSD is a to-do list Android application that helps people (students in par
 
 ## Objectives and goals
 
+For a more detailed and updated description, see `docs/requirements.md`. The following requirements were originally written on November 3, 2026.
+
 ### Functional requirements
 
 1. The app shall persist tasks so users see the same tasks when they return.
 2. The app shall let users add tasks with a description, category, start date, due date, and finished status.
-3. The app shall notify users when they try to add a task with a duplicate description.
+3. ~~The app shall notify users when they try to add a task with a duplicate description.~~ (Eliminated; duplicate descriptions are now allowed. Superseded by UC1 in `docs/requirements.md`.)
 4. The app shall let users update an existing task's details, including its due date.
 5. The app shall show the unfinished task with the earliest due date and time.
 6. The app shall tell users when no unfinished tasks remain.

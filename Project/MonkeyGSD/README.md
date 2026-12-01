@@ -1,73 +1,93 @@
 # MonkeyGSD
 
-An Android to-do list app that helps students beat procrastination by
-organising and reminding them of their tasks. Built by Team 11.
+## 1. What is this?
 
-## Requirements
+MonkeyGSD is an Android to-do list app for students who want to beat
+procrastination. It keeps all your tasks in one place, shows you the **one task
+to do next**, lets you narrow the list to today, tomorrow, a category or a search,
+and **reminds you** before each task is due. Tasks are saved on the phone, so they
+are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
 
-- Android Studio (version: Rabbit 2)
-- JDK 25 (the JDK bundled with Android Studio works)
-- Android SDK Platform 37.0 for compilation (Gradle downloads missing build tools)
-- An Android emulator (Pixel device image, API 37 used for local testing)
-- About 8 GB RAM and 15 GB free disk space
+## 2. How do I run it?
 
-## Build and run
+### Prerequisites
 
-1. Clone the repo:
+- **Android Studio** 2026.2 or newer (download from developer.android.com/studio).
+  It includes the JDK the project needs (JDK 25); you do not install Java separately.
+- **Git**
+- About **8 GB RAM** and **15 GB free disk space** (Android Studio and the emulator).
+- An **Android emulator** (created in step 5 below) or an Android phone running
+  **Android API 37 or newer**.
+
+### Steps
+
+1. Clone the repository:
+   ```bash
+   git clone https://git.uwaterloo.ca/se101-fall2026/projects/project-team-11.git
    ```
-   git clone <your GitLab repo URL>
-   ```
-2. Open Android Studio, choose **Open**, and select the `MonkeyGSD`
-   folder (the one containing `app/` and `build.gradle.kts`).
-3. Wait for Gradle sync to finish (the first sync downloads dependencies
-   and can take several minutes).
-4. Create an emulator if you don't have one:
-   **Tools → Device Manager → Create Device → Pixel → API 37**.
-5. Press the green **Run** button (or Shift+F10) with the emulator selected.
+2. Open **Android Studio** → **Open** → select the folder
+   `project-team-11/Project/MonkeyGSD`
+   (the one that contains `app/` and `build.gradle.kts`, **not** the repository root).
+3. Click **Trust Project** if asked.
+4. Wait for **Gradle sync** to finish (progress bar at the bottom right).
+   The first sync downloads dependencies and can take 5–15 minutes.
+   If it reports a JDK problem: **File → Settings → Build, Execution, Deployment →
+   Build Tools → Gradle → Gradle JDK** → choose the JDK bundled with Android Studio.
+5. Create an emulator if you do not have one:
+   **Device Manager** (phone icon on the right) → **+ → Create Virtual Device →
+   Medium Phone** → a system image with **API 37 or newer** → **Finish**.
+   Start it and wait for the home screen.
+6. Select the emulator in the device list at the top and press the green **Run ▶**
+   (Shift+F10). The app installs and opens.
+7. When the app asks to send notifications, choose **Allow**, so reminders work.
 
-## Use the app
+## 3. How do I use it?
 
-- **Add task** opens a form for the description, category, start date, due date,
-  and finished status. Enter dates as `yyyy-MM-dd HH:mm` in the device's time zone.
-- **Edit** on a task opens the same form with its saved details filled in.
-  Change any details and press **Save**, or **Cancel** to discard the draft.
-  Changing the Finished checkbox completes or reopens the task.
-- Tasks keep their IDs when edited, so tasks with identical descriptions can
-  be edited independently. Changing the due date updates the list's due-date order.
-- **Delete** asks for confirmation before removing the selected task.
-- **Today** and **Tomorrow** filter the list to unfinished tasks due on those
-  calendar dates in the device's time zone. Select both to see their union;
-  deselect both to return to all tasks, including finished tasks.
-- The **Next up** card remains global when filters are active. Adding, editing,
-  finishing, reopening, or deleting a task updates the filtered list automatically.
-- Filters survive screen recreation. The date refreshes at midnight, on returning
-  to the app, and when the device clock or time zone changes.
+<p align="center">
+  <img src="../docs/screenshot.png" alt="MonkeyGSD task list with the Next up card, filters and two tasks" width="300">
+</p>
 
-## Run the tests
+- **Add a task:** tap **Add task** at the bottom. Enter a description, pick a
+  **category** (School, Work, Personal, Health, Other), and set the **start** and
+  **due** date and time, either by typing `yyyy-MM-dd HH:mm` or with the
+  📅 calendar button. Choose how long before the due time you want a **reminder**
+  (hours and minutes; 1 hour by default), then tap **Add**.
+- **See what's next:** the **Next up** card at the top always shows the unfinished
+  task with the earliest due date and time, or "You're all caught up!" when nothing
+  is left.
+- **Track progress:** the header shows how many tasks are **completed** and
+  **outstanding**.
+- **Edit or finish a task:** tap **Edit** on a task, change anything (tick
+  **Finished** to complete it, untick to reopen it), then **Save** or **Cancel**.
+- **Delete a task:** tap **Delete** and confirm. This cannot be undone.
+- **Narrow the list:**
+  - **Today** / **Tomorrow** show unfinished tasks due on those days (both together
+    show either day).
+  - **Category** opens a menu; tick one or more categories.
+  - **Search tasks** filters by words in the description as you type.
+  - Filters combine. **Clear filters** turns them all off.
+- **Reminders:** you get a notification before each unfinished task is due, at the
+  time you chose. Notifications must be allowed for the app.
 
-- JVM date-parser, next-task, and day-filter tests: `./gradlew :app:testDebugUnitTest`.
-- Instrumented tests (database, dialogs, and app integration): start an emulator, then right-click
-  `app/src/androidTest/...` and choose **Run Tests**, or run
-  `./gradlew :app:connectedDebugAndroidTest` from the project folder.
-- Use a disposable test emulator: the app integration/acceptance tests clear its
-  task database before and after each test. Set `ANDROID_SERIAL` to its serial
-  number when multiple devices are connected.
+## 4. How do I test it?
 
-## Project structure
+See `docs/how-to-run-tests.md`.
 
-- `data/`: Room database (Task entity, TaskDao, AppDatabase)
-- `TaskViewModel.kt`: exposes tasks to the UI
-- `AllTasksScreen.kt`: the all-tasks screen (Jetpack Compose)
-- `AddTaskDialog.kt`, `EditTaskDialog.kt`: shared validated task form and edit wrapper
+### Troubleshooting
 
-## Troubleshooting
+- **Tests report 0 tests or "Failed to install APK":** the emulator is still
+  booting or is in a bad state. Wait for the home screen; if it persists, use
+  Device Manager → ⋮ → **Wipe Data**, then **Cold Boot Now**.
+- **Emulator or Android Studio "not responding":** close other apps; the emulator
+  needs several GB of free memory.
+- **App crashes after pulling new code:** uninstall the app from the emulator
+  and run it again.
 
-- **Gradle sync fails:** check that the KSP version matches the Kotlin version.
-- **App crashes after changing the Task class:** uninstall the app from the
-  emulator, or bump the database version.
-- **Emulator won't start:** make sure hardware acceleration is enabled and
-  you have enough free disk space.
+## 5. Who built it?
 
-## Team
+Team 11 — **Calo Zheng, Owen Li, Qixuan Ding, Mehmet Ozden Guler, Prisha Lala** —
+for SE 101 *Introduction to Methods of Software Engineering*, University of
+Waterloo, Fall 2026.
 
-Calo, Owen, Qixuan, Mehmet, Prisha
+**Licence:** This is a course project and is not published, so no open-source
+licence is granted. All rights reserved by the authors.
