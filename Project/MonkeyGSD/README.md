@@ -77,26 +77,7 @@ On Windows use `gradlew.bat installDebug`.
 
 ## 4. How do I test it?
 
-From `Project/MonkeyGSD` (on Windows use `gradlew.bat` instead of `./gradlew`):
-
-- **Unit tests** (fast, no emulator needed — about 120 tests):
-  ```bash
-  ./gradlew :app:testDebugUnitTest
-  ```
-- **Android tests** (database, screens and full user flows — about 225 tests,
-  10–15 minutes). Start an emulator first, then:
-  ```bash
-  ./gradlew :app:connectedDebugAndroidTest
-  ```
-  In Android Studio you can instead right-click `app/src/test` or
-  `app/src/androidTest` and choose **Run 'All Tests'**.
-
-**Use a disposable emulator for Android tests:** they **delete all tasks** in the
-app before and after each test, and some briefly change the emulator's font size
-and dark mode (then restore them). If more than one device is connected, set
-`ANDROID_SERIAL` to the emulator's serial number.
-
-Test results are written to `app/build/reports/`.
+See `docs/how-to-run-tests.md`.
 
 ### Troubleshooting
 
