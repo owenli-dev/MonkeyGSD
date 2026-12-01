@@ -17,7 +17,7 @@ are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
 - **Git**
 - About **8 GB RAM** and **15 GB free disk space** (Android Studio and the emulator).
 - An **Android emulator** (created in step 5 below) or an Android phone running
-  **Android 8.0 (API 26) or newer**.
+  **Android API 37 or newer**.
 
 ### Steps
 
@@ -35,7 +35,7 @@ are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
    Build Tools → Gradle → Gradle JDK** → choose the JDK bundled with Android Studio.
 5. Create an emulator if you do not have one:
    **Device Manager** (phone icon on the right) → **+ → Create Virtual Device →
-   Pixel 6** → a system image with **API 34 or newer** → **Finish**.
+   Medium Phone** → a system image with **API 37 or newer** → **Finish**.
    Start it and wait for the home screen.
 6. Select the emulator in the device list at the top and press the green **Run ▶**
    (Shift+F10). The app installs and opens.
