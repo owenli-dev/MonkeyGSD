@@ -9,15 +9,6 @@
 # The one deliberate exception is the course staff's read-only account in
 # Project/docs/db-connection.md (Lab 5, Step 1b) — read-only, coursework data, disposable.
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-.pytest_cache/
-.coverage
-htmlcov/
-
 # Android Studio
 .gradle/
 .idea/

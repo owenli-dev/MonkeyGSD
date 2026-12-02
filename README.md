@@ -1,35 +1,93 @@
-<!-- STAFF: read this before committing anything here.
+# MonkeyGSD
 
-     This project's visibility is INTERNAL. Every authenticated account on
-     git.uwaterloo.ca can read it -- the whole university, not only SE 101.
+## 1. What is this?
 
-     That is deliberate: it is how the SE 101 students fetch this upstream with no membership
-     administration, and how tutors read the material without being granted anything.
+MonkeyGSD is an Android to-do list app for students who want to beat
+procrastination. It keeps all your tasks in one place, shows you the **one task
+to do next**, lets you narrow the list to today, tomorrow, a category or a search,
+and **reminds you** before each task is due. Tasks are saved on the phone, so they
+are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
 
-     It also means NOTHING here is course-private. No solutions, no marking schemes, no
-     rubrics, no quiz material, no student names or marks. Those belong in lab-solutions,
-     which is private.
--->
-# SE 101 Team Project — Fall 2026
+## 2. How do I run it?
 
-This project is the **upstream** for every team repository. Your team fetches it once, in
-Lab 5, and it gives you the structure below.
+### Prerequisites
 
-Everything lives in one directory, **Project/**. The warm-up exercise from Lab 5 and the
-term project are the same codebase at different stages — you evolve it, you do not start
-again.
+- **Android Studio** 2026.2 or newer (download from developer.android.com/studio).
+  It includes the JDK the project needs (JDK 25); you do not install Java separately.
+- **Git**
+- About **8 GB RAM** and **15 GB free disk space** (Android Studio and the emulator).
+- An **Android emulator** (created in step 5 below) or an Android phone running
+  **Android API 37 or newer**.
 
-    Project/
-      README.md        what you are building and how it is marked
-      docs/            charter, requirements, test plan, test report
-      src/             your code
-      tests/           your tests
-      build/           anything generated (optional)
+### Steps
 
-Read Project/README.md as a team before you write anything.
+1. Clone the repository:
+   ```bash
+   git clone https://git.uwaterloo.ca/se101-fall2026/projects/project-team-11.git
+   ```
+2. Open **Android Studio** → **Open** → select the folder
+   `project-team-11/Project/MonkeyGSD`
+   (the one that contains `app/` and `build.gradle.kts`, **not** the repository root).
+3. Click **Trust Project** if asked.
+4. Wait for **Gradle sync** to finish (progress bar at the bottom right).
+   The first sync downloads dependencies and can take 5–15 minutes.
+   If it reports a JDK problem: **File → Settings → Build, Execution, Deployment →
+   Build Tools → Gradle → Gradle JDK** → choose the JDK bundled with Android Studio.
+5. Create an emulator if you do not have one:
+   **Device Manager** (phone icon on the right) → **+ → Create Virtual Device →
+   Medium Phone** → a system image with **API 37 or newer** → **Finish**.
+   Start it and wait for the home screen.
+6. Select the emulator in the device list at the top and press the green **Run ▶**
+   (Shift+F10). The app installs and opens.
+7. When the app asks to send notifications, choose **Allow**, so reminders work.
 
-## Deadlines
+## 3. How do I use it?
 
-All dates — charter, sprint reviews, final submission — are in **Part 3 of the SE 101
-Course Handbook** on Learn. No date appears anywhere in this repository, so that there is exactly
-one place to look and exactly one place to change.
+<p align="center">
+  <img src="../docs/screenshot.png" alt="MonkeyGSD task list with the Next up card, filters and two tasks" width="300">
+</p>
+
+- **Add a task:** tap **Add task** at the bottom. Enter a description, pick a
+  **category** (School, Work, Personal, Health, Other), and set the **start** and
+  **due** date and time, either by typing `yyyy-MM-dd HH:mm` or with the
+  📅 calendar button. Choose how long before the due time you want a **reminder**
+  (hours and minutes; 1 hour by default), then tap **Add**.
+- **See what's next:** the **Next up** card at the top always shows the unfinished
+  task with the earliest due date and time, or "You're all caught up!" when nothing
+  is left.
+- **Track progress:** the header shows how many tasks are **completed** and
+  **outstanding**.
+- **Edit or finish a task:** tap **Edit** on a task, change anything (tick
+  **Finished** to complete it, untick to reopen it), then **Save** or **Cancel**.
+- **Delete a task:** tap **Delete** and confirm. This cannot be undone.
+- **Narrow the list:**
+  - **Today** / **Tomorrow** show unfinished tasks due on those days (both together
+    show either day).
+  - **Category** opens a menu; tick one or more categories.
+  - **Search tasks** filters by words in the description as you type.
+  - Filters combine. **Clear filters** turns them all off.
+- **Reminders:** you get a notification before each unfinished task is due, at the
+  time you chose. Notifications must be allowed for the app.
+
+## 4. How do I test it?
+
+See `docs/how-to-run-tests.md`.
+
+### Troubleshooting
+
+- **Tests report 0 tests or "Failed to install APK":** the emulator is still
+  booting or is in a bad state. Wait for the home screen; if it persists, use
+  Device Manager → ⋮ → **Wipe Data**, then **Cold Boot Now**.
+- **Emulator or Android Studio "not responding":** close other apps; the emulator
+  needs several GB of free memory.
+- **App crashes after pulling new code:** uninstall the app from the emulator
+  and run it again.
+
+## 5. Who built it?
+
+Team 11 — **Calo Zheng, Owen Li, Qixuan Ding, Mehmet Ozden Guler, Prisha Lala** —
+for SE 101 *Introduction to Methods of Software Engineering*, University of
+Waterloo, Fall 2026.
+
+**Licence:** This is a course project and is not published, so no open-source
+licence is granted. All rights reserved by the authors.
