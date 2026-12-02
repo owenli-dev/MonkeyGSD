@@ -73,7 +73,7 @@ are still there when you come back. Built by Team 11 for SE 101 (Fall 2026).
 
 ## 4. How do I test it?
 
-See `docs/how-to-run-tests.md`.
+See `Project/docs/how-to-run-tests.md`.
 
 ### Troubleshooting
 
