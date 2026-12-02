@@ -28,18 +28,17 @@ The implementer writes the unit tests, and sometimes some integration tests, if 
 
 | Requirement | Unit | Integration | System |
 |---|---|---|---|
-| FR1, quality 5: tasks persist; 100 tasks survive reopening | | `TaskDaoTest`, `Migration1To2Test` | `AllTasksAcceptanceTest` |
-| FR2: add a task | `ParseDateTimeTest` | | `AddTaskAcceptanceTest` |
-| FR4: edit a task, including due date | | `UpdateTaskIntegrationTest`, `EditTaskDialogTest` | `UpdateTaskAcceptanceTest` |
-| FR5, FR6: next unfinished task; none remain | `NextTaskTest` | | `NextTaskAcceptanceTest` |
-| FR7: delete a task | | `TaskDaoTest` | `DeleteTaskAcceptanceTest` |
-| FR8, FR9: Today and Tomorrow views | `TaskDayFiltersTest` | `TaskDayFiltersScreenTest` | `TodayTomorrowAcceptanceTest` |
+| UC4, quality 5: tasks persist; 100 tasks survive reopening | | `TaskDaoTest`, `Migration1To2Test` | `AllTasksAcceptanceTest` |
+| UC1: add a task | `ParseDateTimeTest` | | `AddTaskAcceptanceTest` |
+| UC2: edit a task, including due date | | `UpdateTaskIntegrationTest`, `EditTaskDialogTest` | `UpdateTaskAcceptanceTest` |
+| UC4: next unfinished task; none remain | `NextTaskTest` | | `NextTaskAcceptanceTest` |
+| UC3: delete a task | | `TaskDaoTest` | `DeleteTaskAcceptanceTest` |
+| UC4: Today and Tomorrow views | `TaskDayFiltersTest` | `TaskDayFiltersScreenTest` | `TodayTomorrowAcceptanceTest` |
 | Search by description | `TaskSearchTest` | | `SearchTasksAcceptanceTest` |
 | Category picker and category filter | `CategoryTest`, `CategoryFilterTest` | `CategoryPickerFormTest` | `CategoryPickerAcceptanceTest`, `CategoryFilterAcceptanceTest` |
 | Date and time pickers | `DateTimePickerTest`, `ParseDateTimeTest` | | `DateTimePickerAcceptanceTest` |
 | Reminders: 1 h default, custom lead time, one reminder per task | `ReminderTimeTest`, `ReminderDeltaParseTest` | `ReminderSchedulingTest`, `ReminderNotificationTest`, `ReminderDeltaFormTest` | `CustomReminderAcceptanceTest` |
 | UI redesign (hierarchy, consistency) | | | `UiRedesignAcceptanceTest` |
-| Mini-dashboard of completed and outstanding tasks (#38) | [confirm which class covers it before merging this plan] | | |
 
 `GrantNotificationPermissionRule` and `CategoryPickerTestHelper` are test helpers.
 
@@ -52,15 +51,14 @@ The implementer writes the unit tests, and sometimes some integration tests, if 
 
 | Not covered | Why |
 |---|---|
-| **FR10: error message and retry when saving or loading fails** | No merged MR implements it, so there is nothing to test. It is a known gap against the charter, listed in `test_report.md`. |
-| **FR3: duplicate-description notice** | Withdrawn by the team. Duplicates are allowed, and the tests check that two tasks with the same description are handled by id (delete and filter tests). |
+| **UC6: error message and retry when saving or loading fails** | No merged MR implements it, so there is nothing to test. It is a known gap against the charter, listed in `test_report.md`. |
 | **Quality 1: 50 operations without a crash** | Checked by hand with a written script, not automated. A Compose test that long is slow and flaky on an emulator. The result goes in `test_report.md`. |
 | **Quality 4: 100 tasks displayed within 2 s** | Timed by hand (screen recording). Timing assertions on a shared emulator would fail for reasons unrelated to our code. Data volume (100 tasks) is automated in `TaskDaoTest`. |
 | **Quality 3: set up in 20 minutes from a fresh clone** | A person has to do this. A teammate who did not prepare the release follows the README, with a timer. |
 | **Real reminder delivery after the full delay** | The tests check the scheduled time and run the worker directly. Waiting an hour, and Android's battery management (Doze), are not reproducible on an emulator. |
 | **Permission denied for notifications** | The tests grant the permission (`GrantNotificationPermissionRule`). The denied path and the system permission dialog are checked by hand. |
 | **Midnight, daylight-saving and time-zone changes** | Day-based tests use the device's current date, so they can fail if run across local midnight. We avoid that by process (see Environment), not by test. |
-| **Other devices** | Only one emulator image and API level. No physical phone, other Android versions (including the minimum supported one), tablets or foldables. The charter assumes the emulator is enough. |
+| **Other devices** | The requirements only target a Medium Phone, API 37 emulator. No physical phone, other Android versions, tablets or foldables. |
 | **Look of the launcher icon, colours and spacing** | Judged by eye in review. There are no screenshot tests. |
 | **Screen readers (TalkBack) and other accessibility checks** | No time left in the project. Listed as a risk. |
 | **Library code (Room, WorkManager, Compose)** | We test our use of the libraries, not the libraries. |
