@@ -63,7 +63,7 @@ Run before shipping any change.
 2. **Instrumented:** all 215 except `ExampleInstrumentedTest`, which is the Android Studio template and checks nothing of ours (`.\gradlew.bat connectedDebugAndroidTest`). It includes the persistence, migration, reminder and system tests.
 3. **Manual:** the five checks in the table above.
 4. **For a change to one feature,** at least the unit tests and the feature's own classes in `test_plan.md`, then the full suite before merging. `AllTasksScreen` is shared by every screen, so a UI change needs the full instrumented run.
-Full run time: [measure]. Commands and warnings are in `docs/h ow-to-run-tests.md`.
+Full run time: [measure]. Commands and warnings are in `docs/how-to-run-tests.md`.
  
 ## Recommendation
  
