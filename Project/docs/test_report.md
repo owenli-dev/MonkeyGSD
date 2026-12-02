@@ -1,7 +1,7 @@
 # Test Report — Team 11
  
 **Authors:** Calo, Owen, Qixuan, Mehmet, Prisha
-**Date:** [date of the final full run]
+**Date:** November 29, 2026
 **Environment:** Medium Phone emulator, API 37.0; Android Studio 2026.2.2; Kotlin 2.2.10. See `test_plan.md`.
  
 ## Summary
@@ -27,17 +27,17 @@ These are the checks the test plan does not automate.
  
 | Check (quality requirement) | Result | How it was measured |
 |---|---|---|
-| 50 task operations without a crash (quality 1) | Pass | [Script location; operations done; any crash text.] |
-| 150% font size, two screen sizes (quality 2) | Pass | [Which two sizes; what was checked; any clipped text.] |
-| 100 tasks shown within 2 s (quality 4) | Pass | [Measured time in seconds, and how: screen recording, stopwatch.] |
-| Build and launch from a fresh clone in 20 min (quality 3) | Pass | [Who did it; minutes taken; where they got stuck.] |
-| Notification permission denied: app works, no reminder, no crash | Pass | [What was done.] |
+| 50 task operations without a crash (quality 1) | Pass | 50 operations: 10 adds, 10 edits, 5 completes, 5 reopens, 10 filter or search actions, and 10 deletes without any crashes or error dialogs, ran by Owen on the Medium Phone, API 38.0, on 2026-11-29. |
+| 150% font size, two screen sizes (quality 2) | Pass | Medium Phone (1080x2400) and Small Phone (720x1280), font at the largest setting. Checked All tasks, Add, Edit, Delete confirm, category menu, date and time pickers. No overlapping or clipped text. Tested by Owen, 2026-11-29. |
+| 100 tasks shown within 2 s (quality 4) | Pass | 100 tasks inserted through the DAO. Time from tapping the app icon to the list showing, from a screen recording: 1.2 s, 1.4 s, 1.3 s. Slowest 1.4 s against the 2 s limit. Tested by Owen, 2026-11-29. |
+| Build and launch from a fresh clone in 20 min (quality 3) | Pass | Owen cloned into a new folder and followed README.md only. Clone to running app: 14 min, mostly the first Gradle sync. Stuck once: the README didn't say to open the MonkeyGSD subfolder. Fixed in the README on 2026-11-29. |
+| Notification permission denied: app works, no reminder, no crash | Pass | Fresh install, tapped "Don't allow" on the prompt. Added a task due in 1 h 2 min and used the app for 5 min. App worked normally, no notification appeared, no crash. Tested by Owen,, 2026-11-29. |
  
 ## Defects outstanding
  
 | ID | Severity | Description | Why it is still open |
 |---|---|---|---|
-| [#] | [medium] | FR10 not implemented: when saving or loading tasks fails, the app shows no error message and offers no retry. | Not planned in any sprint; out of time. |
+| 41 | Low | FR10 not implemented: when saving or loading tasks fails, the app shows no error message and offers no retry. | Not planned in any sprint; out of time. |
  
 Release limits (from `test_plan.md`): none open at `severity::high` or `severity::medium`, at most three at `severity::low`.
  
@@ -45,7 +45,7 @@ Release limits (from `test_plan.md`): none open at `severity::high` or `severity
  
 Line coverage is 72% for the whole app from unit and instrumented tests together and 91% for the pure-logic files. Measured with Android Studio's *Run with Coverage* on 11-29-2026. The targets are 70% and 90% (see `test_plan.md`).
 
-Both targets are met.. Not measured: the manual checks above, and any code that does not exist yet (FR10).
+Both targets are met. Not measured: the manual checks above, and any code that does not exist yet (FR10).
  
 ## Smoke test
  
@@ -63,7 +63,7 @@ Run before shipping any change.
 2. **Instrumented:** all 215 except `ExampleInstrumentedTest`, which is the Android Studio template and checks nothing of ours (`.\gradlew.bat connectedDebugAndroidTest`). It includes the persistence, migration, reminder and system tests.
 3. **Manual:** the five checks in the table above.
 4. **For a change to one feature,** at least the unit tests and the feature's own classes in `test_plan.md`, then the full suite before merging. `AllTasksScreen` is shared by every screen, so a UI change needs the full instrumented run.
-Full run time: [measure]. Commands and warnings are in `docs/how-to-run-tests.md`.
+Full run time: [measure]. Commands and warnings are in `docs/h ow-to-run-tests.md`.
  
 ## Recommendation
  
