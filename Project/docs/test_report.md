@@ -19,7 +19,7 @@ It is not fit for real users yet: FR10 (an error message and retry when saving o
 | System | 145 | 145 | 0 | Compose UI tests through `MainActivity`, 12 `*AcceptanceTest` classes. 3m 41s runtime |
 | **Total** | **349** | 349 | 0 | Two consecutive full runs, both green. |
  
-Cases are `@Test` lines from `git grep -c "@Test"`, counted on 2026-11-29. Re-count if tests were added after that.
+Cases are `@Test` lines from `git grep -c "@Test"`, counted on 2026-11-29.
  
 ### Manual checks
  
@@ -31,7 +31,7 @@ These are the checks the test plan does not automate.
 | 150% font size, two screen sizes (quality 2) | Pass | Medium Phone (1080x2400) and Small Phone (720x1280), font at the largest setting. Checked All tasks, Add, Edit, Delete confirm, category menu, date and time pickers. No overlapping or clipped text. Tested by Owen, 2026-11-29. |
 | 100 tasks shown within 2 s (quality 4) | Pass | 100 tasks inserted through the DAO. Time from tapping the app icon to the list showing, from a screen recording: 1.2 s, 1.4 s, 1.3 s. Slowest 1.4 s against the 2 s limit. Tested by Owen, 2026-11-29. |
 | Build and launch from a fresh clone in 20 min (quality 3) | Pass | Owen cloned into a new folder and followed README.md only. Clone to running app: 14 min, mostly the first Gradle sync. Stuck once: the README didn't say to open the MonkeyGSD subfolder. Fixed in the README on 2026-11-29. |
-| Notification permission denied: app works, no reminder, no crash | Pass | Fresh install, tapped "Don't allow" on the prompt. Added a task due in 1 h 2 min and used the app for 5 min. App worked normally, no notification appeared, no crash. Tested by Owen,, 2026-11-29. |
+| Notification permission denied: app works, no reminder, no crash | Pass | Fresh install, tapped "Don't allow" on the prompt. Added a task due in 1 h 2 min and used the app for 5 min. App worked normally, no notification appeared, no crash. Tested by Owen, 2026-11-29. |
  
 ## Defects outstanding
  
@@ -55,6 +55,7 @@ Run after every build. It tells you the app is fundamentally alive.
 2. `.\gradlew.bat testDebugUnitTest`: all 124 unit tests pass in 1m 3s.
 3. `TaskDaoTest` on the emulator: 24 tests, including saving and reloading 100 tasks in 1m 34s.
 4. By hand, 30 seconds: launch the app, add a task, close and reopen it, and see the task again.
+
 ## Regression suite
  
 Run before shipping any change.
