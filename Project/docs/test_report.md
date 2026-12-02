@@ -67,5 +67,5 @@ Full run time: 21m 14s. Commands and warnings are in `docs/how-to-run-tests.md`.
  
 ## Recommendation
  
-The risks we accept are: no error handling for failed saves or loads (FR10, #41), because saving is on-device and the demo does not exercise a full disk or a corrupt database; testing on one emulator image only, because the charter assumes the emulator is enough; and no automatic test runs (no CI), because the full suite is run by hand before the tag. We would not release to real users until FR10 exists and the app has been tried on a physical phone. [If a test fails or a defect above blocks release, replace this paragraph: list the issue numbers to fix and what we will rerun before deciding. Keep it to three to five sentences and consistent with the Summary.]
+The risks we accept are: no error handling for failed saves or loads (FR10, #41), because saving is on-device and the demo does not exercise a full disk or a corrupt database; testing on one emulator image only, because the charter assumes the emulator is enough; and no automatic test runs (no CI), because the full suite is run by hand before the tag. We would not release to real users until FR10 exists and the app has been tried on a physical phone.
  
