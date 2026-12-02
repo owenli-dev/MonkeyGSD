@@ -21,7 +21,7 @@ For a more detailed and updated description, see `docs/requirements.md`. The fol
 7. The app shall allow users to delete existing tasks.
 8. The app shall have a "today" view showing only unfinished tasks due on this calendar day.
 9. The app shall have a "tomorrow" view showing only unfinished tasks due on the following calendar day.
-10. When saving or loading tasks fails, the app shall display a clear error message and allow the user to retry without restarting the app or causing unwanted side effects (e.g. deleting a task).
+10. When saving or loading tasks fails, the app shall display a clear error message and allow the user to retry without restarting the app or causing unwanted side effects (e.g. deleting a task). (Not delivered in v1.0; see Scope changes below.)
 
 ### Quality requirements
 1. Stability: Complete a scripted sequence of 50 task operations on the target emulator without crashes or unhandled errors.
@@ -45,6 +45,11 @@ For a more detailed and updated description, see `docs/requirements.md`. The fol
 2. Applications for iOS, desktop, or other platforms.
 3. Recurring tasks, complex subtasks, and background synchronization.
 4. Generating answers or solutions to academic assignments.
+
+### Scope changes
+- **2026-11-30:** FR3 removed. Duplicate task descriptions are allowed, because tasks are identified by their id (see UC1 in `docs/requirements.md`).
+- **2026-12-02:** FR10 (error message and retry when saving or loading fails) is not delivered in v1.0: it was not planned in any sprint and we ran out of time. It is recorded as defect #41 in `docs/test_report.md`.
+- **2026-12-02:** Added during Sprints 2 to 4, within the in-scope goals above: date and time pickers, a fixed category list with a category filter, search, task reminder notifications with a custom reminder time, and a dashboard of completed and outstanding tasks (see `docs/requirements.md`).
 
 ## Definition of done
 A piece of work is done when all of the following are true:
