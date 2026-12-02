@@ -1,5 +1,7 @@
 # MonkeyGSD
 
+*Note to instructors: Our project does not contain a `schema.sql` file because our app's tables are created by Room, the Android persistence library that abstracts over SQLite. The pertinent code resides in `Project/MonkeyGSD/app/src/main/java/com/team11/monkeygsd/data`.*
+
 ## 1. What is this?
 
 MonkeyGSD is an Android to-do list app for students who want to beat
